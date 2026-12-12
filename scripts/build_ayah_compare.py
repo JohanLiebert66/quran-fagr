@@ -3,8 +3,9 @@
 build_ayah_compare.py — يولّد صفحة «مقارنة التدبر عبر الختمات».
 
 يفحص صفحات الآيات (surahs/verses/NNN-سورة.md)، ويُجمِّع الملاحظات حسب (السورة،
-الآية) من عنوان «## آية N». كل آيةٍ تأمّلتَها أكثر من مرّة تظهر في الصفحة، وتحتها
-كل تأمّل مُعنوَنًا بختمته وتاريخه — لمقارنة تطوّر الفهم بين الختمات.
+الآية) من عنوان «## آية N». كل آيةٍ تأمّلتَها أكثر من مرّة (إما بإضافة تاريخ جديد
+على سطر الميتاداتا وفق قاعدة الإثراء، أو بقسم جديد) تظهر هنا مرتّبةً زمنيًّا
+ومُعنوَنةً بختمتها — لمقارنة تطوّر الفهم بين الجلسات والختمات.
 
 التشغيل:
     python build_ayah_compare.py
@@ -33,8 +34,10 @@ REGISTRY = SURAHS / "khatmas" / "index.md"
 OUT = SURAHS / "مقارنة-التدبر.md"
 
 HEAD_RE = re.compile(r"^##\s+(.+?)\s*$")
-META_RE = re.compile(r"^\s*\*\s*(\d{4}-\d{2}-\d{2})\b(.*)\*\s*$")
-AYAH_RE = re.compile(r"آية\s*(\d+)")
+H3_RE = re.compile(r"^###\s+(.+?)\s*$")
+ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
+META_RE = re.compile(r"^\s*\*\s*(\d{4}-\d{2}-\d{2}\b.*)\*\s*$")
+AYAH_RE = re.compile(r"آي[ا|ة|ات]*\s*(\d+)")
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 _AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -52,6 +55,18 @@ def strip_fm(text: str) -> str:
     return text
 
 
+def _parse_dates(meta_line: str) -> list[date]:
+    out: list[date] = []
+    for y, mo, da in DATE_RE.findall(meta_line):
+        try:
+            d = date(int(y), int(mo), int(da))
+            if d not in out:
+                out.append(d)
+        except ValueError:
+            pass
+    return sorted(out)
+
+
 def collect() -> dict[tuple[int, int], list[dict]]:
     """(سورة، آية) -> [ {date, snippet, rel} ] مرتّبة."""
     out: dict[tuple[int, int], list[dict]] = {}
@@ -65,57 +80,96 @@ def collect() -> dict[tuple[int, int], list[dict]]:
             continue
         sid = int(sm.group(1))
         rel = page.relative_to(SURAHS).as_posix()
-        lines = strip_fm(page.read_text(encoding="utf-8")).split("\n")
+        raw = strip_fm(page.read_text(encoding="utf-8"))
+        raw = re.sub(r"<!--.*?-->", "", raw, flags=re.DOTALL)
+        lines = raw.split("\n")
+
+        # Split into H2 sections ignoring code fences
+        sections: list[tuple[int, str, list[str]]] = []
         in_fence = False
         cur_ayah: int | None = None
-        i = 0
-        while i < len(lines):
-            line = lines[i]
+        cur_anchor = ""
+        cur_lines: list[str] = []
+
+        for line in lines:
             if FENCE_RE.match(line):
                 in_fence = not in_fence
-                i += 1
+                if cur_ayah is not None:
+                    cur_lines.append(line)
                 continue
             if not in_fence:
                 hm = HEAD_RE.match(line)
                 if hm:
-                    am = AYAH_RE.search(hm.group(1))
+                    if cur_ayah is not None:
+                        sections.append((cur_ayah, cur_anchor, cur_lines))
+                    raw_head = hm.group(1).strip()
+                    id_m = ATTR_ID_RE.search(raw_head)
+                    am = AYAH_RE.search(raw_head)
                     cur_ayah = int(am.group(1)) if am else None
-                    i += 1
+                    cur_anchor = id_m.group(1) if id_m else (str(cur_ayah) if cur_ayah else "")
+                    cur_lines = []
                     continue
-                mm = META_RE.match(line)
-                if mm and cur_ayah is not None:
-                    dm = DATE_RE.search(mm.group(1))
-                    dt = date(int(dm.group(1)), int(dm.group(2)), int(dm.group(3)))
-                    snippet = ""
-                    for j in range(i + 1, min(len(lines), i + 6)):
-                        cand = lines[j].strip()
-                        if cand and not cand.startswith((">", "#")):
-                            snippet = cand[:200]
-                            break
-                    out.setdefault((sid, cur_ayah), []).append(
-                        {"date": dt, "snippet": snippet, "rel": rel}
-                    )
-            i += 1
+            if cur_ayah is not None:
+                cur_lines.append(line)
+
+        if cur_ayah is not None:
+            sections.append((cur_ayah, cur_anchor, cur_lines))
+
+        for ayah, anchor, sec_lines in sections:
+            dts: list[date] = []
+            h3_titles: list[str] = []
+            first_prose = ""
+            sec_fence = False
+            for idx, ln in enumerate(sec_lines):
+                if FENCE_RE.match(ln):
+                    sec_fence = not sec_fence
+                    continue
+                if sec_fence:
+                    continue
+                if not dts:
+                    mm = META_RE.match(ln)
+                    if mm:
+                        dts = _parse_dates(mm.group(1))
+                        for cand_ln in sec_lines[idx + 1:]:
+                            c = cand_ln.strip()
+                            if c and not c.startswith((">", "#", "<!--")):
+                                first_prose = c[:200]
+                                break
+                        continue
+                h3m = H3_RE.match(ln)
+                if h3m:
+                    t = ATTR_ID_RE.sub("", h3m.group(1).strip()).strip()
+                    if t:
+                        h3_titles.append(t)
+
+            if not dts:
+                continue
+
+            href = f"{rel}#{anchor}" if anchor else rel
+            for idx, dt in enumerate(dts):
+                snippet = h3_titles[idx] if idx < len(h3_titles) else (h3_titles[0] if h3_titles else first_prose)
+                out.setdefault((sid, ayah), []).append(
+                    {"date": dt, "snippet": snippet, "rel": href}
+                )
     return out
 
 
 def main() -> None:
     khatmas = parse_registry(REGISTRY)
     by_ayah = collect()
-    # أبقِ الآيات المتكرّرة فقط
     repeated = {k: v for k, v in by_ayah.items() if len(v) >= 2}
 
     lines = [
         "# مقارنة التدبر عبر الختمات",
         "",
-        "الآيات التي تأمّلتَها أكثر من مرّة، وتحت كلٍّ منها تأمّلاتها مرتّبةً زمنيًّا",
-        "ومُعنوَنةً بختمتها — لتقارن تطوّر فهمك للآية بين الختمات.",
+        "الآيات التي تكرّرت مدارستها في أكثر من جلسة أو ختمة، وتحت كلٍّ منها",
+        "تأمّلاتها مرتّبةً زمنيًّا ومُعنوَنةً بختمتها — لتقارن تطوّر الفهم عبر الختمات.",
         "",
     ]
     if not repeated:
         lines += [
-            "> لا توجد آيةٌ تكرّر تدبّرها بعد. عند تأمّلك آيةً سبق أن دوّنتَ فيها"
-            " (بإضافة قسم `## آية N` جديد بتاريخٍ لاحق)، تظهر هنا مقارنةً بين الختمات.",
+            "> لا توجد آيةٌ تكرّر تدبّرها بعد. عند إثراء آيةٍ سبق تدوينها بإضافة تاريخٍ",
+            " جديد على سطر الميتاداتا (`*YYYY-MM-DD · YYYY-MM-DD · ...*`)، تظهر هنا تلقائيًّا.",
         ]
     else:
         for (sid, ayah) in sorted(repeated):

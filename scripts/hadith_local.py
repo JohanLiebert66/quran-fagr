@@ -15,6 +15,11 @@ import time
 import urllib.request
 from pathlib import Path
 
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_HADITH_DIR = PROJECT_ROOT / "data" / "hadith"
 

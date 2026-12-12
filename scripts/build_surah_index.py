@@ -5,7 +5,7 @@ build_surah_index.py — يُولّد فهرسًا عكسيًا: لكل سورة
 
 يجمع من مصدرين:
 1. مشاركات حلقة الفجر (`surahs/fajr/*.md`):
-   عبر روابط Markdown صريحة من نوع `[البقرة:255](../quran/002-البقرة.md)`.
+   عبر روابط Markdown صريحة من نوع `[البقرة:255](../verses/002-البقرة.md)`.
 2. تدبر الآيات (`surahs/verses/NNN-name.md`):
    كل ملف يخص سورته (يُستنتج من الاسم)، وكل عنوان H2 داخله = ملاحظة على آية.
 
@@ -27,7 +27,14 @@ FAJR = PROJECT / "surahs" / "fajr"
 VERSES = PROJECT / "surahs" / "verses"
 OUT = PROJECT / "surahs" / "notes-by-surah.md"
 
-LINK_RE = re.compile(r"\[([^\]]+)\]\(\.\./quran/(\d{3}-[^\)]+)\.md\)")
+EXCLUDED_FAJR = {
+    "index.md",
+    "أسئلة-وأجوبة-مختصرة.md",
+    "سجل-الأسئلة.md",
+    "أدعية-ختم-القرآن.md",
+}
+
+LINK_RE = re.compile(r"\[([^\]]+)\]\(\.\./(?:verses|quran)/(\d{3}-[^)#]+)\.md(?:#[^)]*)?\)")
 HEAD_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 H3_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)
 ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
@@ -49,7 +56,7 @@ def main() -> None:
     # ===== 1) فحص ملاحظات الفجر بحثًا عن روابط لصفحات السور =====
     if FAJR.exists():
         for page in sorted(FAJR.glob("*.md")):
-            if page.name == "index.md":
+            if page.name in EXCLUDED_FAJR:
                 continue
             raw_text = page.read_text(encoding="utf-8")
             text = clean_text_content(raw_text)
@@ -69,12 +76,10 @@ def main() -> None:
                 clean_title = ATTR_ID_RE.sub("", raw_head).strip()
 
                 src_rel = f"fajr/{page.stem}.md#{anchor}" if anchor else f"fajr/{page.stem}.md"
-                by_surah.setdefault(surah_slug, []).append((
-                    src_rel,
-                    clean_title,
-                    page.stem,
-                    link_text,
-                ))
+                entry = (src_rel, clean_title, page.stem, link_text)
+                entries = by_surah.setdefault(surah_slug, [])
+                if entry not in entries:
+                    entries.append(entry)
 
     # ===== 2) فحص تدبر الآيات (ملف لكل سورة، H2 لكل آية) =====
     if VERSES.exists():

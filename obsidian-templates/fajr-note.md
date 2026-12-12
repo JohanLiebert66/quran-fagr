@@ -14,7 +14,7 @@ if (s) {
   const sNum = String(parseInt(s, 10)).padStart(3, "0");
   const slug = (name || "").replace(/ /g, "-");
   const ref = a ? `${name}:${a}` : name;
-  link = ` · [${ref}](../quran/${sNum}-${slug}.md)`;
+  link = ` · [${ref}](../verses/${sNum}-${slug}.md)`;
 }
 const meta = `*${date}${tags ? " · " + tags : ""}${link}*`;
 tR += `## ${title}\n${meta}\n`;

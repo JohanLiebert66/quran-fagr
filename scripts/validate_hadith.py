@@ -16,6 +16,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 # استيراد محرك التخريج
 try:
     from hadith_local import verify_hadith, normalize_text
@@ -24,6 +29,7 @@ except ImportError:
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FAJR_DIR = PROJECT_ROOT / "surahs" / "fajr"
+VERSES_DIR = PROJECT_ROOT / "surahs" / "verses"
 
 # أنماط استخراج الأحاديث النبوية من النصوص والملاحظات
 HADITH_PATTERNS = [
@@ -37,10 +43,12 @@ def clean_quote(q: str) -> str:
     return q.strip()
 
 def extract_hadith_quotes(text: str) -> list[str]:
-    """استخراج نصوص الأحاديث المحتملة من النص أو ملف الملاحظات."""
+    """استخراج نصوص الأحاديث المحتملة من النص أو ملف الملاحظات (مع تجاهل التعليقات وكتل الكود)."""
+    cleaned = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    cleaned = re.sub(r"```.*?```", "", cleaned, flags=re.DOTALL)
     quotes = set()
     for pattern in HADITH_PATTERNS:
-        for match in pattern.finditer(text):
+        for match in pattern.finditer(cleaned):
             q = clean_quote(match.group(1))
             # تجنب أرقام الآيات أو العبارات القصيرة جداً أو روابط
             if len(q) >= 12 and not q.startswith("http") and not q.startswith("أخرجه"):
@@ -92,14 +100,14 @@ def audit_file(file_path: Path) -> int:
 
     return unverified
 
-def audit_notes_directory(dir_path: Path) -> None:
-    """تدقيق شامل لكافة ملفات مجلد ملاحظات الفجر."""
-    if not dir_path.exists():
-        print(f"[!] المجلد غير موجود: {dir_path}", file=sys.stderr)
-        return
+def audit_notes_directory(dirs: list[Path]) -> None:
+    """تدقيق شامل لكافة ملفات الملاحظات في surahs/fajr/ و surahs/verses/."""
+    md_files: list[Path] = []
+    for dir_path in dirs:
+        if dir_path.exists():
+            md_files.extend(p for p in sorted(dir_path.glob("*.md")) if p.name != "index.md")
 
-    md_files = sorted(dir_path.glob("*.md"))
-    print(f"🚀 بدء التدقيق الشامل للأحاديث في {len(md_files)} ملفات ملاحظات...")
+    print(f"🚀 بدء التدقيق الشامل للأحاديث في {len(md_files)} ملفاً...")
     total_unverified = 0
     checked_files = 0
 
@@ -118,7 +126,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="تدقيق وتخريج الأحاديث في صحيحي البخاري ومسلم.")
     parser.add_argument("query", nargs="?", type=str, help="نص الحديث للتحقق منه وتخريجه")
     parser.add_argument("--file", "-f", type=Path, help="مسار ملف Markdown للتدقيق")
-    parser.add_argument("--check-notes", "-n", action="store_true", help="فحص جميع ملاحظات الفجر في surahs/fajr/")
+    parser.add_argument("--check-notes", "-n", action="store_true", help="فحص جميع ملاحظات الفجر والآيات في surahs/fajr/ و surahs/verses/")
     parser.add_argument("--enrich", "-e", action="store_true", help="استرجاع بيانات إضافية من UmmahAPI")
     args = parser.parse_args()
 
@@ -127,6 +135,6 @@ if __name__ == "__main__":
     elif args.file:
         audit_file(args.file)
     elif args.check_notes:
-        audit_notes_directory(FAJR_DIR)
+        audit_notes_directory([FAJR_DIR, VERSES_DIR])
     else:
         parser.print_help()

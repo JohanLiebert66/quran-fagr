@@ -3,7 +3,7 @@
 validate_notes.py — يفحص أسطر الـ metadata في الملاحظات داخل صفحات الموقع.
 
 سطر الملاحظة النموذجي (يولِّده note.py):
-    *2026-06-01 · #توحيد · #آية-الكرسي · [البقرة:255](../quran/002-البقرة.md)*
+    *2026-06-01 · #توحيد · #آية-الكرسي · [البقرة:255](../verses/002-البقرة.md)*
 
 الفحوص:
   أخطاء (توقِف النشر):
@@ -106,10 +106,10 @@ def check_link(note_file: Path, text: str, target: str,
         errors.append(f"{rel}:{lineno}  رابط مكسور → {target}")
         return
 
-    # إن كان الهدف صفحة سورة (quran/NNN-اسم.md) تحقّق من تطابق المرجع
+    # إن كان الهدف صفحة سورة (verses/NNN-اسم.md أو quran/NNN-اسم.md) تحقّق من تطابق المرجع
     fname = resolved.name
     fm = re.match(r"^(\d{3})-(.+)\.md$", fname)
-    if not fm or resolved.parent.name != "quran":
+    if not fm or resolved.parent.name not in ("quran", "verses"):
         return
     sid = int(fm.group(1))
 

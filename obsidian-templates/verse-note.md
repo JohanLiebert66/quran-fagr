@@ -13,6 +13,6 @@ const tags = [kind, ...extra].map(t => "#" + t).join(" · ");
 const date = tp.date.now("YYYY-MM-DD");
 const sNum = String(parseInt(s, 10)).padStart(3, "0");
 const slug = (name || "").replace(/ /g, "-");
-const meta = `*${date} · ${tags} · [${name}:${a}](../quran/${sNum}-${slug}.md)*`;
-tR += `## آية ${a}:\n> "${text}"\n\n${meta}\n`;
+const meta = `*${date} · ${tags} · [${name}:${a}](../verses/${sNum}-${slug}.md)*`;
+tR += `## آية ${a}: {: #${a} }\n> "${text}"\n\n${meta}\n`;
 -%>

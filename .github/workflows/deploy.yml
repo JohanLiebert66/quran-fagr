@@ -8,6 +8,10 @@ on:
       - "context.md"
       - "ideas.md"
       - "resources.md"
+      - "AGENTS.md"
+      - "docs/**"
+      - ".agents/**"
+      - "obsidian-templates/**"
       - "logs/**"
   workflow_dispatch:
 
@@ -41,6 +45,7 @@ jobs:
 
       - name: Refresh derived pages
         run: |
+          python scripts/link_fajr_to_verses.py
           python scripts/aggregate.py
           python scripts/build_surah_index.py
           python scripts/build_khatmas.py

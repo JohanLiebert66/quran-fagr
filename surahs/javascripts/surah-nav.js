@@ -29,8 +29,9 @@
     // تطبيق أولي عند تحميل الصفحة
     autoExpandToc();
 
-    // 2. عند فتح القائمة الجانبية (drawer)
-    if (drawer) {
+    // 2. عند فتح القائمة الجانبية (drawer) — مع منع تكرار الربط مع navigation.instant
+    if (drawer && !drawer.dataset.qfBound) {
+      drawer.dataset.qfBound = "1";
       drawer.addEventListener("change", function () {
         if (drawer.checked) {
           autoExpandToc();
@@ -40,7 +41,8 @@
 
     // 3. التمرير التلقائي للسورة الحالية عند الرجوع لقائمة السور
     var tocTitleLabel = document.querySelector('label.md-nav__title[for="__toc"]');
-    if (tocTitleLabel) {
+    if (tocTitleLabel && !tocTitleLabel.dataset.qfBound) {
+      tocTitleLabel.dataset.qfBound = "1";
       tocTitleLabel.addEventListener("click", function () {
         setTimeout(function () {
           var activeSurah = document.querySelector(".md-sidebar--primary .md-nav__item--active");
@@ -54,6 +56,8 @@
     // 4. إغلاق القائمة تلقائياً عند النقر على رابط آية
     var tocLinks = tocNav.querySelectorAll("a.md-nav__link");
     tocLinks.forEach(function (link) {
+      if (link.dataset.qfBound) return;
+      link.dataset.qfBound = "1";
       link.addEventListener("click", function () {
         if (drawer && isMobile()) {
           drawer.checked = false;

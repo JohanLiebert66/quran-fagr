@@ -3,11 +3,10 @@
 build_whatsnew.py — يُنشئ صفحة "الجديد" تعرض آخر التحديثات بترتيب زمني تنازلي.
 
 يجمع:
-- صفحات السور المُولَّدة (حسب حقل `generated:` في frontmatter)
-- إدخالات تدبر الآيات (`## ... ` + سطر `*YYYY-MM-DD ...*`)
-- إدخالات مشاركات حلقة الفجر (نفس الصيغة)
+- إدخالات تدبر الآيات (`## ... ` + سطر `*YYYY-MM-DD ...*`) مع إضافة اسم السورة
+- إدخالات مشاركات حلقة الفجر (نفس الصيغة، باستثناء المكررات المختصرة)
 
-ويعرض آخر 25 تحديثًا.
+ويعرض آخر 25 تحديثًا (باستخدام أحدث تاريخ على سطر الميتاداتا).
 """
 from __future__ import annotations
 
@@ -21,31 +20,55 @@ try:
 except Exception:
     pass
 
-PROJECT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from surahs import BY_NUMBER
+
+PROJECT = ROOT.parent
 SURAHS = PROJECT / "surahs"
-QURAN = SURAHS / "quran"
 NOTE_DIRS = [SURAHS / "fajr", SURAHS / "verses"]
 OUT = SURAHS / "whats-new.md"
 LIMIT = 25
 
+EXCLUDED_FAJR = {
+    "index.md",
+    "أسئلة-وأجوبة-مختصرة.md",
+}
+
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 HEAD_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
-H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
-GEN_RE = re.compile(r"^generated:\s*(\d{4}-\d{2}-\d{2})", re.MULTILINE)
+SURAH_NUM_RE = re.compile(r"^(\d{3})-")
+
+
+def _parse_dates(line: str) -> list[date]:
+    out: list[date] = []
+    for y, mo, da in DATE_RE.findall(line):
+        try:
+            out.append(date(int(y), int(mo), int(da)))
+        except ValueError:
+            pass
+    return out
 
 
 def collect() -> list[dict]:
     items = []
 
-    # لا ندرج صفحات السور المُولَّدة آليًا — "الجديد" خاصٌّ بما تضيفه يدويًا.
-
-    # ملاحظات الفجر والآيات فقط — كل H2 + ميتاداتا تاريخها
     for d_dir in NOTE_DIRS:
         if not d_dir.exists():
             continue
+        is_verses = d_dir.name == "verses"
         for page in sorted(d_dir.rglob("*.md")):
             if page.name == "index.md":
                 continue
+            if not is_verses and page.name in EXCLUDED_FAJR:
+                continue
+
+            surah_name = ""
+            if is_verses:
+                sm = SURAH_NUM_RE.match(page.name)
+                if sm:
+                    surah_name = BY_NUMBER.get(int(sm.group(1)), "")
+
             text = page.read_text(encoding="utf-8")
             text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
             text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
@@ -58,23 +81,28 @@ def collect() -> list[dict]:
 
                 seg_end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
                 segment = text[h.end():seg_end]
-                lines = segment.lstrip().split("\n", 5)
-                for line in lines[:3]:
-                    if line.strip().startswith("*") and line.strip().endswith("*"):
-                        dm = DATE_RE.search(line)
-                        if dm:
-                            y, mo, da = int(dm.group(1)), int(dm.group(2)), int(dm.group(3))
-                            label = "تدبر آية" if d_dir.name == "verses" else "مشاركات الفجر"
+                lines = [ln for ln in segment.split("\n")[:8] if ln.strip()]
+                for line in lines[:5]:
+                    stripped = line.strip()
+                    if stripped.startswith("*") and stripped.endswith("*"):
+                        dates = _parse_dates(stripped)
+                        if dates:
+                            latest = max(dates)
+                            label = "تدبر آية" if is_verses else "مشاركات الفجر"
 
-                            ayah_m = re.search(r"آية\s*(\d+)", clean_title)
-                            if not anchor and ayah_m and d_dir.name == "verses":
+                            ayah_m = re.search(r"آي[ا|ة|ات]*\s*(\d+)", clean_title)
+                            if not anchor and ayah_m and is_verses:
                                 anchor = ayah_m.group(1)
+
+                            display_title = clean_title.rstrip(":").strip()
+                            if is_verses and surah_name:
+                                display_title = f"{surah_name} — {display_title}"
 
                             rel = page.relative_to(SURAHS).as_posix()
                             rel_with_anchor = f"{rel}#{anchor}" if anchor else rel
                             items.append({
-                                "date": date(y, mo, da),
-                                "title": clean_title,
+                                "date": latest,
+                                "title": display_title,
                                 "rel": rel_with_anchor,
                                 "label": label,
                             })

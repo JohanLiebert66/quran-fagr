@@ -10,7 +10,7 @@ note.py — يُولِّد سطر الـ metadata لملاحظة جاهزًا ل
     python note.py 6 93 لغة | clip            # نسخ مباشر للحافظة (Windows)
 
 الناتج مثل:
-    *2026-06-02 · #لغة · [الأنعام:93](../quran/006-الأنعام.md)*
+    *2026-06-02 · #لغة · [الأنعام:93](../verses/006-الأنعام.md)*
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def main() -> None:
         name = BY_NUMBER.get(surah, "")
         if name:
             ref = f"{name}:{ayah}" if ayah is not None else name
-            link = f"../quran/{surah:03d}-{slug(name)}.md"
+            link = f"../verses/{surah:03d}-{slug(name)}.md"
             parts.append(f"[{ref}]({link})")
 
     print(f"*{' · '.join(parts)}*")

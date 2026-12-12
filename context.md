@@ -1,4 +1,6 @@
-# Context — Quran Fagr
+# Context — Quran Fagr (Historical Initial Context, May 2026)
+
+> **Note:** This file preserves the original May 2026 design analysis. For current authoritative project docs, see [`AGENTS.md`](AGENTS.md), [`docs/STATE.md`](docs/STATE.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Goal
 

@@ -1,0 +1,74 @@
+# Architectural & Methodology Decision Log (`DECISIONS.md`)
+
+A chronological record of durable architectural, workflow, and scholarly decisions made in `quran-fagr`.
+
+---
+
+## ADR-001 — Zero-Padded Per-Surah Markdown Over Google Docs Tabs
+- **Date:** 2026-05-28
+- **Status:** Accepted
+- **Context:** The original `fagr.docx` export from Google Docs mixed category tabs and surah tabs with inconsistent naming (`"البقرة 2"`, `"3 ال عمران"`, `"القلم"`) and heading-level drift, making sorting and cross-surah aggregation brittle.
+- **Decision:** Store each surah in its own Markdown file named `NNN-اسم.md` (zero-padded 3-digit surah number + hyphenated name). Keep `.docx` export optional via `scripts/combine.py` + Pandoc.
+- **Consequences:** Files sort deterministically in Mushaf order; works natively in Obsidian, Git, and MkDocs.
+
+## ADR-002 — MkDocs Material (RTL) + `awesome-pages` Static Site
+- **Date:** 2026-05-29
+- **Status:** Accepted
+- **Context:** Needed a searchable, shareable, mobile-friendly Arabic RTL web portal with zero runtime backend, matching the Python-first stack.
+- **Decision:** Use **MkDocs Material** (`language: ar`, `direction: rtl`) with `mkdocs-awesome-pages-plugin`, custom RTL CSS (`extra.css`), and a Python build hook (`scripts/hooks/note_types.py`) instead of a JS static generator (e.g., Quartz) or Obsidian-only publishing.
+- **Consequences:** Clean static output in `site/`, full-text Arabic search, zero hosting cost on GitHub Pages.
+
+## ADR-003 — Direct Markdown Authoring Over Excel (`fajr-notes.xlsx`)
+- **Date:** 2026-05-29
+- **Status:** Accepted
+- **Context:** `scripts/build_notes.py` originally generated `surahs/fajr/*.md` from `fajr-notes.xlsx`, overwriting manual edits.
+- **Decision:** Make direct Markdown editing in `surahs/fajr/*.md` and `surahs/verses/*.md` the primary authoring path, supported by Obsidian Templater (`obsidian-templates/`) and CLI helpers (`scripts/note.py`). Keep `build_notes.py` strictly optional and never run it in CI/automation.
+- **Consequences:** Enables rich formatting, inline tags, blockquotes, and editing from any device via GitHub web UI. (`fajr-notes.xlsx` remains tracked as a legacy artifact pending cleanup.)
+
+## ADR-004 — GitHub Actions Owns `gh-pages` Deployment
+- **Date:** 2026-06-11
+- **Status:** Accepted
+- **Context:** Local `mkdocs gh-deploy` conflicted with remote `gh-pages` history, and multi-session `git add -A` risked sweeping uncommitted changes across concurrent sessions.
+- **Decision:** `.github/workflows/deploy.yml` builds, refreshes derived indexes, and force-pushes `gh-pages` on every push to `main`. Local `mkdocs gh-deploy` and `git add -A` are prohibited; contributors stage explicit paths and push to `main`.
+- **Consequences:** Mobile/web edits auto-deploy in ~2 minutes; `validate_notes.py` acts as a hard CI gate before publishing.
+
+## ADR-005 — Hide AI-Generated Surah Tabs (`quran/`, `quran2/`) & Prioritize `verses/`
+- **Date:** 2026-11 (consolidated in `da8c6b0`)
+- **Status:** Accepted
+- **Context:** `surahs/quran/` and `surahs/quran2/` hold 114 AI-generated surah overviews each, which distracted visitors from the live Fajr study circle's authentic, verified reflections.
+- **Decision:** Remove `quran` and `quran2` from `surahs/.pages` top navigation and sidebar; redesign `surahs/index.md` as a quick-access dashboard pointing all surah pickers and indexes (`notes-by-surah.md`) directly to `surahs/verses/`.
+- **Consequences:** Visitors see curated Fajr circle notes first. However, internal metadata links (`../quran/NNN-اسم.md`) still require refactoring in scripts (tracked in [ROADMAP.md](ROADMAP.md)).
+
+## ADR-006 — Strict Ascending Ayah Order & "Augment, Don't Overwrite"
+- **Date:** 2026-10 / 2026-11
+- **Status:** Accepted
+- **Context:** Inserting new verse reflections chronologically at the top of `surahs/verses/NNN-اسم.md` scrambled the Mushaf sequence, and revisiting an ayah in a later Khatma risked overwriting earlier notes.
+- **Decision:** Enforce strict ascending numerical order by Ayah number in `surahs/verses/*.md` (checked by `validate_notes.py`). When an ayah is revisited, merge or add a `###` subheading and append the new date to the metadata line rather than deleting prior reflections.
+- **Consequences:** Every surah page reads like a structured *mushaf* reflection commentary; chronological session tracking lives in `khatmas/` and `سجل-الأسئلة.md`.
+
+## ADR-007 — Grounded Scholarly Hierarchy & Local Offline Corpora
+- **Date:** 2026-10 / 2026-11
+- **Status:** Accepted
+- **Context:** Relying purely on LLM memory risks misquoting Quranic verses, attributing weak/fabricated hadiths, or paraphrasing tafsirs inaccurately.
+- **Decision:** Mandate a strict verification hierarchy: (1) explicit Quran & verified Sunnah (Bukhari/Muslim), (2) Companions & Tabi'un, (3) Al-Sa'di, Al-Tabari, and Al-Wasit (plus classical lexicons like Al-Raghib's *Al-Mufradat*). Provide local offline JSON corpora (`obsidian-templates/data/quran-uthmani.json`, `data/tafsir/*.json`, `data/hadith/*.json`) queried via `scripts/tafsir_local.py` and `scripts/hadith_local.py` / `scripts/validate_hadith.py`.
+- **Consequences:** Near-zero hallucination risk when contributors follow the verification workflow; fast offline lookup during session documentation.
+
+## ADR-008 — Unabridged Q&A Archive, Session Log & Automated Verse Back-Linking
+- **Date:** 2026-11 / 2026-12
+- **Status:** Accepted
+- **Context:** Condensing Q&As lost valuable scholarly detail, while long multi-link WhatsApp recaps were noisy to share and `fajr/` insights were hard to discover from `verses/` pages.
+- **Decision:**
+  1. Keep `surahs/fajr/أسئلة-وأجوبة.md` completely unabridged by default (with optional separate summary files).
+  2. Maintain a per-session digest (`surahs/fajr/سجل-الأسئلة.md` with `#جلسة-YYYY-MM-DD`) to enable a single shareable WhatsApp link per session.
+  3. Run `scripts/link_fajr_to_verses.py` to automatically inject bidirectional Fajr links (`<!-- fajr-links-start/end -->`) into `surahs/verses/*.md`.
+- **Consequences:** Readers on any verse page immediately see related linguistic, rhetorical, fiqhi, and Q&A entries from `fajr/`, though maintaining manual synchronization across `verses/`, `أسئلة-وأجوبة.md`, `أسئلة-وأجوبة-مختصرة.md`, and `سجل-الأسئلة.md` currently creates authoring overhead (addressed in [ROADMAP.md](ROADMAP.md) Phase 4).
+
+## ADR-009 — Unified `../verses/` Metadata Links, Inline Tag Navigation & Modular Workflow Skills
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Context:** After hiding `quran/` and `quran2/`, metadata links still pointed to `../quran/`, `الوسوم` pointed to an empty frontmatter tags page instead of the 40 inline tags, multi-date augmented notes were partially dropped by builders, and repeating operational workflows lived in a single monolithic skill file.
+- **Decision:**
+  1. Migrate all `verses/` and `fajr/` surah references to `../verses/NNN-اسم.md` while keeping build/validation regexes compatible with both `../verses/` and `../quran/`.
+  2. Wire `الملاحظات-حسب-الوسم.md`, `معجم-الوسوم.md`, and `مقارنة-التدبر.md` into the `الوسوم` navigation tab, and parse all metadata dates across builders and `note_types.py` (without `.tl-sep` dividers on numerically ordered `verses/` pages).
+  3. Decompose repeating project workflows into modular skills under `.agents/skills/` (`quran-fagr-notes`, `end-of-session-ship`, `start-new-khatma`, `site-build-and-verify`) and retire obsolete `daily-update.ps1` and `fajr-notes.xlsx`.
+- **Consequences:** Navigation stays inside curated study-circle content, inline tags and multi-date revisits work end-to-end, and any agent/contributor can invoke focused checklists for recurring operations.

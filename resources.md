@@ -1,47 +1,49 @@
-# Resources — Quran Fagr
-
-## Gemini API (Google AI Studio)
-- **URL**: https://aistudio.google.com/apikey
-- **Type**: API
-- **Cost**: #cost/freemium (free tier = ~20 requests/day on 2.5-flash → 114 surahs over ~6 days; or switch model / enable billing)
-- **Format**: #format/api #format/python
-- **Projects**: #project/quran-fagr
-- **Status**: #status/in-use
-- **Notes**: Free key from AI Studio. Model `gemini-2.5-flash` for the run; `gemini-2.5-pro`
-  for deeper analysis (smaller free quota). Rate limit ~15 req/min on free tier → 5s pause
-  between calls. This is the engine for `contemplate.py`.
-
-## google-genai (Python SDK)
-- **URL**: https://pypi.org/project/google-genai/
-- **Type**: library
-- **Cost**: #cost/free
-- **Format**: #format/python
-- **Projects**: #project/quran-fagr
-- **Status**: #status/in-use
-- **Notes**: Official unified SDK. `from google import genai; client = genai.Client(api_key=...)`
-  then `client.models.generate_content(model=..., contents=...)`. `pip install google-genai`.
-
-## Pandoc
-- **URL**: https://pandoc.org
-- **Type**: tool
-- **Cost**: #cost/free
-- **Format**: CLI
-- **Projects**: #project/quran-fagr
-- **Status**: #status/discovered
-- **Notes**: Converts the combined Markdown to `.docx` for upload to Google Drive.
-  `pandoc surahs/_combined.md -o quran-fagr.docx`. H1-per-surah becomes the doc outline.
+# Resources — `quran-fagr`
 
 ## MkDocs Material
 - **URL**: https://squidfunk.github.io/mkdocs-material/
-- **Type**: tool / library
+- **Type**: Static site generator / theme
 - **Cost**: #cost/free
 - **Format**: #format/python #format/webapp
 - **Projects**: #project/quran-fagr
-- **Status**: #status/discovered
-- **Notes**: Optional display surface — turns the per-surah Markdown into a searchable
-  static site. Needs RTL CSS for Arabic. Python-based, fits the toolchain.
+- **Status**: #status/in-use
+- **Notes**: Core publishing engine (`docs_dir: surahs`) with RTL Arabic support, `awesome-pages`, `tags`, `search` (`lang: ar`), and custom build hook (`scripts/hooks/note_types.py`).
 
-## Obsidian
-- **Cost**: #cost/free | **Status**: #status/in-use
-- **Notes**: Primary display surface. Point a vault at `surahs/`. RTL renders well; outline
-  + Dataview can auto-build index views. No extra tooling needed.
+## GitHub Pages & GitHub Actions
+- **Type**: Hosting / CI-CD
+- **Cost**: #cost/free
+- **Projects**: #project/quran-fagr
+- **Status**: #status/in-use
+- **Notes**: `.github/workflows/validate.yml` checks PRs; `.github/workflows/deploy.yml` validates notes, refreshes derived pages, and deploys to `gh-pages` on push to `main`.
+
+## Obsidian + Templater
+- **Type**: Markdown editor & template plugin
+- **Cost**: #cost/free
+- **Projects**: #project/quran-fagr
+- **Status**: #status/in-use
+- **Notes**: Desktop/mobile vault rooted at the repo; `obsidian-templates/` provides offline Uthmani ayah lookup (`quran-uthmani.json`) and note scaffolding.
+
+## Offline Tafsir & Hadith Corpora (`spa5k/tafsir_api`, `fawazahmed0/hadith-api`, `alquran.cloud`, `api.quran.com`)
+- **Type**: Scholarly datasets / APIs
+- **Cost**: #cost/free
+- **Format**: #format/json #format/python
+- **Projects**: #project/quran-fagr
+- **Status**: #status/in-use
+- **Notes**: Downloaded locally (gitignored under `data/tafsir/`, `data/hadith/`, `scripts/data/`) for instant offline verification via `scripts/tafsir_local.py`, `scripts/hadith_local.py`, `scripts/validate_hadith.py`, and `scripts/validate_quran.py`.
+
+## Gemini API (`google-genai` Python SDK)
+- **URL**: https://aistudio.google.com/apikey
+- **Type**: API / library
+- **Cost**: #cost/freemium
+- **Format**: #format/api #format/python
+- **Projects**: #project/quran-fagr
+- **Status**: #status/optional
+- **Notes**: Used by optional CLI helper `scripts/ask.py` and the completed 114-surah batch generator `scripts/contemplate.py`.
+
+## Pandoc
+- **URL**: https://pandoc.org
+- **Type**: CLI tool
+- **Cost**: #cost/free
+- **Projects**: #project/quran-fagr
+- **Status**: #status/optional
+- **Notes**: Optional `.docx` export from `scripts/combine.py` (`pandoc _combined.md -o quran-fagr.docx`).

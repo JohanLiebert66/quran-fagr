@@ -1,0 +1,116 @@
+# Technical Architecture — `quran-fagr`
+
+## 1. System Overview
+
+`quran-fagr` is a static, RTL Arabic documentation and study portal built with **MkDocs Material**, Python build/validation scripts, and GitHub Actions. Markdown files under `surahs/` serve as both the Obsidian vault content and the MkDocs `docs_dir`.
+
+```mermaid
+flowchart TD
+    subgraph Authoring["1. Authoring & Verification"]
+        U["Study Circle / Editor"] -->|"Markdown + Metadata"| V["surahs/verses/NNN-*.md"]
+        U -->|"Markdown + Metadata"| F["surahs/fajr/*.md"]
+        U -->|"Khatma Dates"| K["surahs/khatmas/index.md"]
+        OT["obsidian-templates/ + quran-uthmani.json"] -.->|"Templater Insert"| V
+        OT -.->|"Templater Insert"| F
+        LOC["data/tafsir/*.json & data/hadith/*.json"] -.->|"tafsir_local.py / hadith_local.py"| U
+    end
+
+    subgraph Pipeline["2. Python Linking, Indexing & Validation"]
+        F -->|"link_fajr_to_verses.py"| V
+        V & F & K -->|"build_khatmas.py"| KP["surahs/khatmas/NNN-*.md"]
+        V & F -->|"build_surah_index.py"| NS["surahs/notes-by-surah.md"]
+        V & F -->|"build_whatsnew.py"| WN["surahs/whats-new.md"]
+        V & F -->|"build_tags_index.py"| TI["surahs/الملاحظات-حسب-الوسم.md"]
+        V -->|"build_ayah_compare.py"| AC["surahs/مقارنة-التدبر.md"]
+        TV["scripts/tag_vocabulary.py"] -->|"build_tags_doc.py"| TD["surahs/معجم-الوسوم.md"]
+        V & F & TV -->|"validate_notes.py"| VAL{"CI / Pre-Push Gate"}
+    end
+
+    subgraph Build["3. MkDocs Build & Runtime UI"]
+        VAL -->|"Pass"| MK["mkdocs.yml + awesome-pages"]
+        HOOK["scripts/hooks/note_types.py"] -->|"Type/Khatma chips + timeline + tag links"| MK
+        ASSETS["extra.css + reading-mode.js + surah-nav.js"] --> MK
+        MK -->|"gh-pages branch"| LIVE["https://johanliebert66.github.io/quran-fagr/"]
+    end
+```
+
+---
+
+## 2. Script Inventory (`scripts/`)
+
+### A. Linking, Index Builders & Aggregation
+| Script | Inputs | Outputs | Notes |
+| :--- | :--- | :--- | :--- |
+| `link_fajr_to_verses.py` | `surahs/fajr/*.md` (excluding `index.md`, `سجل-الأسئلة.md`, `أسئلة-وأجوبة-مختصرة.md`, `أدعية-ختم-القرآن.md`) + `quran-uthmani.json` | Injects `<!-- fajr-links-start/end -->` and `<!-- fajr-general-start/end -->` into `surahs/verses/NNN-*.md` | Idempotent; creates `<!-- auto-verse-stub -->` sections in ascending order if an ayah lacks a verse note |
+| `build_khatmas.py` | `surahs/khatmas/index.md`, `surahs/fajr/*.md`, `surahs/verses/*.md` | `surahs/khatmas/NNN-*.md`, `surahs/khatmas/.pages` | Groups by session date (descending) → surah (Mushaf order) → ayah (ascending); supports multi-date notes; excludes condensed/session duplicates; auto-generates `khatmas/.pages` newest-first |
+| `build_surah_index.py` | `surahs/fajr/*.md`, `surahs/verses/*.md` | `surahs/notes-by-surah.md` | Reverse index per surah; accepts both `../verses/` and `../quran/` links; deduplicates and excludes condensed/session duplicates |
+| `build_whatsnew.py` | `surahs/fajr/*.md`, `surahs/verses/*.md` | `surahs/whats-new.md` | Latest 25 `##` entries sorted by max metadata date; prefixes `verses/` entries with surah name |
+| `build_tags_index.py` | `surahs/verses/*.md`, `surahs/fajr/*.md`, `surahs.py`, `tag_vocabulary.py` | `surahs/الملاحظات-حسب-الوسم.md` | Groups notes by `#tag` with quick-jump summary, surah names, clean titles, and `#anchor` links |
+| `build_tags_doc.py` | `scripts/tag_vocabulary.py` | `surahs/معجم-الوسوم.md` | Documents approved tags grouped into موضوعية / لغوية / بحثية |
+| `build_ayah_compare.py` | `surahs/verses/*.md`, `surahs/khatmas/index.md` | `surahs/مقارنة-التدبر.md` | Stacks ayahs revisited across dates/Khatmas (both multi-date augmented blocks and duplicate headings) |
+| `aggregate.py` | `surahs/quran/NNN-*.md` | `surahs/quran/_تجميع-بلاغة.md`, `surahs/quran/_تجميع-نحو.md` | Legacy aggregator for AI-generated surah files |
+
+### B. Validation & Shared Registries
+| Script | Responsibility | Key Dependencies |
+| :--- | :--- | :--- |
+| `validate_notes.py` | CI gate: validates dates (`YYYY-MM-DD`), relative links, surah ref consistency, ascending ayah order in `verses/`, ayah range (`AYAH_COUNTS`), and tag typos | `surahs.py`, `tag_vocabulary.py` (stdlib only for fast PR checks) |
+| `validate_hadith.py` | Audits hadith quotes in text, single files, or across `surahs/fajr/` and `surahs/verses/` against local Sahihayn JSONs | `hadith_local.py` |
+| `validate_quran.py` | Warning-only checker comparing `> "..."` Quran quotes in `surahs/` against `scripts/data/quran.json` | `scripts/data/quran.json` (auto-fetched from alquran.cloud if absent) |
+| `khatmas_registry.py` | Shared parser (`parse_registry`, `khatma_for`) reading `surahs/khatmas/index.md` | Used by `build_khatmas.py`, `build_ayah_compare.py`, and `note_types.py` |
+| `tag_vocabulary.py` | Single source of truth for `VOCABULARY`, `APPROVED`, and `tag_anchor()` | Used by `validate_notes.py`, `build_tags_doc.py`, `build_tags_index.py`, `note_types.py` |
+| `surahs.py` | Canonical list/map (`SURAHS`, `BY_NUMBER`) of all 114 surahs | Used across validators, builders, and `note.py` |
+| `hooks/note_types.py` | MkDocs `on_config` + `on_page_markdown` hook | Injects type chips (`سؤال`/`تأمل`/`قاعدة`/`دعاء`…), multi-Khatma badges, `.tl-note` wrappers (without scrambled `.tl-sep`), and `#tag` links at build time |
+
+### C. Offline Scholarly Lookup & Data Downloaders
+| Script | Purpose | Data Source |
+| :--- | :--- | :--- |
+| `tafsir_local.py` | Fast offline lookup for `saadi`, `tabari`, `wasit`, `tanweer`, `ibnkathir`, `qurtubi`, `baghawi`; falls back to `fetch_tafsir.py` | `data/tafsir/<book>.json` |
+| `fetch_tafsir.py` | Remote ayah tafsir fetcher via Quran.com API v4 | `api.quran.com` |
+| `download_tafsirs.py` | Parallel downloader consolidating 114 surahs into `data/tafsir/<book>.json` | `spa5k/tafsir_api` |
+| `hadith_local.py` | 3-tier Arabic normalized & stemmed search across Bukhari and Muslim + optional `ummahapi.com` enrichment | `data/hadith/{bukhari,muslim}.json` |
+| `download_hadiths.py` | Downloads `ara-bukhari.min.json` and `ara-muslim.min.json` into `data/hadith/` | `fawazahmed0/hadith-api` |
+
+### D. Authoring Helpers & Legacy/Optional Utilities
+| Script | Purpose | Status |
+| :--- | :--- | :--- |
+| `note.py` | CLI generator printing `*YYYY-MM-DD · #tags · [Surah:Ayah](../verses/NNN-name.md)*` | Active helper |
+| `ask.py` | Sends a quick Arabic Markdown query to Gemini API (`ASK_MODEL`, default `gemini-2.5-flash-lite`) | Optional CLI helper |
+| `contemplate.py` | Generates AI surah overviews into `surahs/quran/` using `scripts/prompt.md` and Gemini API | Complete (all 114 generated) |
+| `auto_bold.py` | Post-processes `surahs/quran/*.md` to bold key Islamic terms outside blockquotes/headings | Legacy helper |
+| `combine.py` | Merges `surahs/quran/NNN-*.md` into `_combined.md` for Pandoc `.docx` export | Optional export |
+| `build_notes.py` | Legacy Excel (`fajr-notes.xlsx`) to `surahs/fajr/*.md` generator | Retired / optional (Excel input removed) |
+| `scaffold_new_tab.py` | Idempotent one-off scaffolder for `quran2/` and 114 `verses/` skeletons | Completed one-off |
+
+---
+
+## 3. MkDocs & Frontend Layer
+
+- **`mkdocs.yml`:**
+  - Theme: `material`, `language: ar`, `direction: rtl`, `font: false` (fonts loaded from Google Fonts in `extra.css`: `Noto Naskh Arabic`, `Cairo`, `Amiri`).
+  - Features enabled: `navigation.tabs`, `navigation.tabs.sticky`, `navigation.sections`, `navigation.top`, `navigation.instant`, `navigation.tracking`, `search.suggest`, `search.highlight`, `toc.follow`, `toc.integrate`, `content.code.copy`, `content.tooltips`.
+  - Markdown extensions: `toc` (`permalink: "🔗"`, `toc_depth: 3`), `admonition`, `tables`, `attr_list`, `md_in_html`, and `pymdownx.*` (`betterem`, `mark`, `tilde`, `caret`, `keys`, `details`, `superfences`, `highlight`, `inlinehilite`).
+  - Plugins: `search` (`lang: ar`), `tags`, `awesome-pages`.
+  - Hook: `scripts/hooks/note_types.py`.
+- **Navigation Control (`.pages`):**
+  - `surahs/.pages` explicitly lists the visible top-level tabs (`index.md`, `verses`, `fajr`, `khatmas`, `whats-new.md`, `notes-by-surah.md`, `الوسوم` group containing `الملاحظات-حسب-الوسم.md`, `معجم-الوسوم.md`, `مقارنة-التدبر.md`, and `المنهج-والمصادر.md`). Hidden legacy tabs (`quran/`, `quran2/`) are omitted.
+  - `surahs/fajr/.pages` orders Fajr subpages; `surahs/khatmas/.pages` is auto-generated newest-first by `build_khatmas.py`; `surahs/verses/.pages` uses `order: asc`.
+- **Custom CSS & JS:**
+  - `surahs/stylesheets/extra.css`: Arabic typography, blockquote styling, `.note-type` chips, `.tl-note` timeline rail, `.reading-mode`, `.quick-action-bar`, `.surah-picker-box`, `.surah-grid` / `.surah-chip`.
+  - `surahs/javascripts/reading-mode.js`: Floating `📖` toggle persisting `qf-reading-mode` in `localStorage`.
+  - `surahs/javascripts/surah-nav.js`: Auto-expands mobile TOC inside drawers, scrolls active surah into view on back navigation, and closes mobile drawer after clicking a verse link.
+
+---
+
+## 4. CI/CD Workflows (`.github/workflows/`)
+
+- **`validate.yml` (on `pull_request` to `main`):**
+  - Checks out repo, sets up Python 3.12, runs `python scripts/validate_notes.py` (without `--strict` and without external pip installs).
+- **`deploy.yml` (on `push` to `main`, ignoring root/agent/template docs and `logs/**`):**
+  - Installs `scripts/requirements.txt`, runs `python scripts/validate_notes.py`, refreshes derived pages (`link_fajr_to_verses.py`, `aggregate.py`, `build_surah_index.py`, `build_khatmas.py`, `build_whatsnew.py`, `build_tags_doc.py`, `build_tags_index.py`, `build_ayah_compare.py`), and deploys via `python -m mkdocs gh-deploy --force --no-history --remote-name origin`.
+
+---
+
+## 5. Remaining Architectural Couplings
+
+1. **Homepage Manual Sync:** Adding a new Khatma in `surahs/khatmas/index.md` still requires updating the "الختمة الجارية" button and Khatma list in `surahs/index.md` (planned for automation in [ROADMAP.md](ROADMAP.md) Phase 3.1).
+2. **Default ASCII `toc` Slugifier:** Because `mkdocs.yml` does not enable `slugify_unicode`, Arabic headings without explicit `{: #id }` attributes receive `_1`, `_2` anchors at build time; index scripts omit `#anchor` unless an explicit `{: #id }` (or Ayah number) is present.

@@ -2,14 +2,16 @@
 """
 note_types.py — MkDocs hook لتنسيق الملاحظات وقت البناء، دون تعديل المصدر.
 
-يفعل أمرين:
-  1) شارة نوع (chip) على كل سطر ملاحظة حسب موقع الصفحة:
-        verses/*  → تأمل      fajr/…لغوية → لغة     fajr/…بلاغية → بلاغة
-        fajr/…فقهية → فقه     fajr/تجويد → تجويد    fajr/أسئلة… → سؤال
-  2) شارة الختمة (مثل «ختمة ١») مستنتَجة من تاريخ الملاحظة عبر سجل
-     surahs/khatmas/index.md (نفس منطق build_khatmas).
+يفعل ثلاثة أمور:
+  1) شارة نوع (chip) على كل سطر ملاحظة حسب موقع الصفحة (أو وسم #سؤال في الآيات):
+        verses/*  → تأمل (أو سؤال عند #سؤال)   fajr/…لغوية → لغة
+        fajr/…بلاغية → بلاغة                   fajr/…فقهية → فقه
+        fajr/تجويد → تجويد                     fajr/أسئلة… → سؤال
+        fajr/قواعد… → قاعدة                    fajr/أدعية… → دعاء
+  2) شارات الختمة (مثل «ختمة ١» و«ختمة ٢») مستنتَجة من كل التواريخ في سطر الميتاداتا
+     عبر سجل surahs/khatmas/index.md (نفس منطق build_khatmas).
   3) على صفحات الآيات (verses/) فقط: يلفّ كل ملاحظة في <div class="tl-note">
-     ويُدرِج فاصل ختمة عند تغيّرها — ليرسم extra.css خطًّا زمنيًا رأسيًا.
+     ليرسم extra.css خطًّا زمنيًا رأسيًا نظيفًا دون فواصل ختمات مبعثرة.
 
 يُسجَّل في mkdocs.yml تحت hooks:.
 """
@@ -28,6 +30,8 @@ RULES: list[tuple[str, tuple[str, str]]] = [
     ("بلاغية", ("بلاغة", "linguistic")),
     ("فقهية", ("فقه", "research")),
     ("تجويد", ("تجويد", "research")),
+    ("قواعد", ("قاعدة", "research")),
+    ("أدعية", ("دعاء", "reflection")),
 ]
 
 H2_RE = re.compile(r"^##\s+\S")
@@ -35,6 +39,7 @@ NOTE_LINE_RE = re.compile(r"^(\s*)(\*\s*\d{4}-\d{2}-\d{2}\b.*)$")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 TAG_RE = re.compile(r"#([^\s#·)\]*،,]+)")
+QUESTION_TAG_RE = re.compile(r"(?:^|[\s·*])#سؤال(?=$|[\s·*،,)\]])")
 _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 # صفحة فهرس الوسوم (في surahs/)؛ صفحات الملاحظات تحتها بمستوى واحد ⇒ "../"
@@ -72,14 +77,16 @@ def _ar(n: int) -> str:
     return str(n).translate(_AR_DIGITS)
 
 
-def _date_of(meta_text: str) -> date | None:
-    m = DATE_RE.search(meta_text)
-    if not m:
-        return None
-    try:
-        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    except ValueError:
-        return None
+def _dates_of(meta_text: str) -> list[date]:
+    out: list[date] = []
+    for y, mo, da in DATE_RE.findall(meta_text):
+        try:
+            d = date(int(y), int(mo), int(da))
+            if d not in out:
+                out.append(d)
+        except ValueError:
+            pass
+    return out
 
 
 def _linkify_tags(text: str) -> str:
@@ -100,8 +107,7 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
     kind = _classify(page.file.src_path)
     if kind is None:
         return markdown
-    label, css = kind
-    chip = f'<span class="note-type note-type--{css}">{label}</span>'
+    default_label, default_css = kind
     is_verses = "verses/" in page.file.src_path.replace("\\", "/")
 
     lines = markdown.split("\n")
@@ -128,30 +134,42 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
         elif NOTE_LINE_RE.match(line):
             meta[i] = True
 
-    # حقن الشارة (+ شارة الختمة) على أسطر الميتاداتا، وحفظ ختمة كل سطر
-    meta_khatma: dict[int, dict | None] = {}
+    # حقن الشارة (+ شارات الختمات) على أسطر الميتاداتا، وحفظ صنف اللون لكل سطر
+    meta_css: dict[int, str] = {}
     for i in range(n):
         if not meta[i]:
             continue
         m = NOTE_LINE_RE.match(lines[i])
-        d = _date_of(m.group(2))
-        k = _khatma_for(d, _KHATMAS) if (d and _khatma_for) else None
-        meta_khatma[i] = k
-        badge = ""
-        if k:
-            badge = f'<span class="note-type note-type--khatma">ختمة {_ar(k["number"])}</span>'
-        lines[i] = f'{m.group(1)}{chip}{badge}{_linkify_tags(m.group(2))}'
+        body = m.group(2)
+
+        if is_verses and QUESTION_TAG_RE.search(body):
+            label, css = ("سؤال", "question")
+        else:
+            label, css = (default_label, default_css)
+        meta_css[i] = css
+        chip = f'<span class="note-type note-type--{css}">{label}</span>'
+
+        badges: list[str] = []
+        seen_k: set[int] = set()
+        if _khatma_for:
+            for d in _dates_of(body):
+                k = _khatma_for(d, _KHATMAS)
+                if k and k["number"] not in seen_k:
+                    seen_k.add(k["number"])
+                    badges.append(
+                        f'<span class="note-type note-type--khatma">ختمة {_ar(k["number"])}</span>'
+                    )
+        lines[i] = f'{m.group(1)}{chip}{"".join(badges)}{_linkify_tags(body)}'
 
     if not is_verses:
         return "\n".join(lines)
 
-    # صفحات الآيات: لفّ كل ملاحظة + فاصل ختمة عند التغيّر
+    # صفحات الآيات: لفّ كل ملاحظة في .tl-note (دون فواصل ختمات لأن الترتيب رقمي بالآية)
     h2_idx = [i for i in range(n) if h2[i]]
     if not h2_idx:
         return "\n".join(lines)
 
     out: list[str] = list(lines[: h2_idx[0]])   # ما قبل أول عنوان ملاحظة
-    prev_khatma: int | None = None
     for s, start in enumerate(h2_idx):
         end = h2_idx[s + 1] if s + 1 < len(h2_idx) else n
         section = lines[start:end]
@@ -161,13 +179,8 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
             out.extend(section)          # قسم بلا ملاحظة — اتركه كما هو
             continue
 
-        k = meta_khatma.get(meta_idx)
-        if k is not None and k["number"] != prev_khatma:
-            nm = re.sub(r"^ختمة\s+", "", k["name"]).strip()   # تفادي تكرار كلمة «ختمة»
-            out += ["", f'<div class="tl-sep">ختمة {_ar(k["number"])} · {nm}</div>', ""]
-            prev_khatma = k["number"]
-
-        out.append(f'<div class="tl-note tl-note--{css}" markdown="1">')
+        sec_css = meta_css.get(meta_idx, default_css)
+        out.append(f'<div class="tl-note tl-note--{sec_css}" markdown="1">')
         out.append("")
         out.extend(section)
         out.append("")
