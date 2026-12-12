@@ -57,10 +57,24 @@
   function setupPwa() {
     if ("serviceWorker" in navigator && !window.__qfSwInit) {
       window.__qfSwInit = true;
-      try {
-        var swUrl = new URL("sw.js", siteRootUrl()).href;
-        navigator.serviceWorker.register(swUrl).catch(function () {});
-      } catch (e) {}
+      var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+      if (isLocal) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.unregister(); });
+        }).catch(function () {});
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) {
+              if (k.indexOf("qf-cache-") === 0) caches.delete(k);
+            });
+          }).catch(function () {});
+        }
+      } else {
+        try {
+          var swUrl = new URL("sw.js", siteRootUrl()).href;
+          navigator.serviceWorker.register(swUrl).catch(function () {});
+        } catch (e) {}
+      }
     }
 
     if (!window.__qfInstallBound) {
