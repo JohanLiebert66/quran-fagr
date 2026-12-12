@@ -57,8 +57,9 @@ extra_css:
   - stylesheets/extra.css    # الخطوط العربية + ستايل آيات + لون التشديد
 
 extra_javascript:
-  - javascripts/reading-mode.js   # زرّ «وضع القراءة» العائم
+  - javascripts/reading-mode.js   # زرّ «وضع القراءة» العائم وتكبير الخط والنسخ وتصفية الصفحات
   - javascripts/surah-nav.js      # فتح جدول محتويات السورة تلقائيًا على الجوال وتسهيل التنقل بين الآيات
+  - javascripts/surah-picker.js   # بحث فوري وتصفية السور الـ 114 في الصفحة الرئيسية
 
 plugins:
   - search:

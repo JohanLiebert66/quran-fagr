@@ -14,6 +14,8 @@ An Arabic RTL Quran contemplation and study-circle archive (**تدبر القر�
 - **Fajr Circle Archive (`surahs/fajr/`):** Full unabridged Q&As (`أسئلة-وأجوبة.md`), per-session digest (`سجل-الأسئلة.md`), linguistic/rhetorical/fiqh/tajweed notes, general methodological rules (`قواعد-وتنبيهات-عامة.md`), and completion supplications.
 - **Khatma & Index Automation:** Automatic Khatma cycle tracking (`surahs/khatmas/`), `whats-new.md`, `notes-by-surah.md`, `الملاحظات-حسب-الوسم.md`, `معجم-الوسوم.md`, and `مقارنة-التدبر.md`.
 - **Offline Scholarly Verification:** Local Uthmani Quran text (`obsidian-templates/data/quran-uthmani.json`) plus local Tafsir & Hadith verification scripts (`scripts/tafsir_local.py`, `scripts/hadith_local.py`, `scripts/validate_hadith.py`).
+- **Smart Dashboard & Reader UX:** Auto-updated homepage stats (`scripts/build_home.py`) distinguishing populated surahs from empty skeletons, instant normalized Arabic surah search (`surah-picker.js`), in-page ayah jump bar & prev/next populated surah pager, one-tap anchor copy, font-scale (`أ+`/`أ-`) reading controls, and in-page Q&A search/collapse (`reading-mode.js`).
+- **Streamlined Authoring CLI & Issue Forms:** Single-command rebuild (`scripts/rebuild.py`), smart note inserter (`scripts/add_note.py`), WhatsApp harvest generator (`scripts/whatsapp_harvest.py`), and mobile-friendly GitHub Issue Forms (`.github/ISSUE_TEMPLATE/`).
 - **Strict CI Validation & Auto-Deploy:** Pull requests run `scripts/validate_notes.py`; pushes to `main` validate, refresh derived pages, and deploy to `gh-pages` via `.github/workflows/deploy.yml`.
 
 ---
@@ -53,20 +55,17 @@ mkdocs serve                      # http://127.0.0.1:8000
 See [`docs/CONTRIBUTING_NOTES.md`](docs/CONTRIBUTING_NOTES.md) for templates and Obsidian Templater instructions (`obsidian-templates/`).
 
 ```powershell
-# Generate a metadata line
+# Insert or augment a note automatically (fetches Uthmani text + enforces ayah order)
+python scripts/add_note.py --surah 37 --ayah 92 --tags "لغة تدبر" --title "عنوان" --body "نص..."
+
+# Generate a metadata line only
 python scripts/note.py 37 175 لغة بلاغة
 
-# Rebuild all derived pages & validate strictly
-python scripts/link_fajr_to_verses.py
-python scripts/build_khatmas.py
-python scripts/build_surah_index.py
-python scripts/build_whatsnew.py
-python scripts/build_tags_index.py
-python scripts/build_tags_doc.py
-python scripts/build_ayah_compare.py
-python scripts/validate_notes.py --strict
-python scripts/validate_hadith.py --check-notes
-python -m mkdocs build --strict
+# Rebuild all derived pages, homepage, and run strict note/hadith/MkDocs checks
+python scripts/rebuild.py --hadith --build
+
+# Generate ready-to-copy WhatsApp session harvest messages
+python scripts/whatsapp_harvest.py
 ```
 
 ### Publishing

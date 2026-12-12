@@ -1,6 +1,6 @@
 # Project Roadmap — Fixes, UX & Authoring Improvements (`ROADMAP.md`)
 
-> **Baseline Audited:** 2026-12-12 (Phases 1 & 2 Completed 2026-12-12)  
+> **Baseline Audited:** 2026-12-12 (Phases 1–4 Completed 2026-12-12)  
 > **Scope:** Prioritized plan to fix verified bugs, unify project documentation, simplify website navigation/UX, and make adding new *tadabbur* notes significantly faster.
 
 ---
@@ -80,64 +80,48 @@
 
 ---
 
-## Phase 3 — Website Navigation & Reader UX Improvements
+## Phase 3 — Website Navigation & Reader UX Improvements (Completed)
 
 ### 3.1 Smart Homepage Surah Grid & Auto-Updated Dashboard (High Impact)
-- **Problem:** `surahs/index.md` currently renders 114 identical surah chips (`001 الفاتحة` … `114 الناس`), even though **65 surah files are empty skeletons** and only **49 surahs** have actual notes. Visitors click into empty pages and hit a dead end; additionally, the "🟢 الختمة الثالثة الجارية" button and "أبرز السور المتدارسة مؤخراً" list in `surahs/index.md` are hardcoded.
-- **Proposed Improvement:**
-  - [ ] Generate homepage stats/grid via a build script (`scripts/build_home_stats.py` or marker-based update in `surahs/index.md`):
-    - Display note count badges on populated surahs (e.g., `002 البقرة · ١٣`).
-    - Visually distinguish populated surahs from empty ones, with a one-click filter toggle (**"عرض السور المتدارسة فقط (٤٩)"** vs. **"كل السور (١١٤)"**).
-    - Auto-update the active Khatma button and "Recently Studied Surahs" list from `khatmas/index.md` and `whats-new.md`.
+- **Problem:** `surahs/index.md` currently renders 114 identical surah chips (`001 الفاتحة` … `114 الناس`), even though **64 surah files are empty skeletons** and only **50 surahs** have actual notes. Visitors click into empty pages and hit a dead end; additionally, the active Khatma button and "أبرز السور المتدارسة مؤخراً" list in `surahs/index.md` were hardcoded.
+- **Implemented:**
+  - [x] `scripts/build_home.py` auto-updates homepage stats, populated surah counts (`002 البقرة ٢١`), active Khatma button, recent surahs, and Khatma list using marker blocks in `surahs/index.md`.
+  - [x] Filter toggle defaults to populated surahs (**السور المتدارسة (٥٠)**) with a 1-click switch to **كل السور (١١٤)**.
 
 ### 3.2 Instant Type-to-Filter Surah Search
-- **Problem:** Scrolling a 114-item native `<select>` dropdown in `surahs/index.md` is slow on mobile.
-- **Proposed Improvement:**
-  - [ ] Replace or enhance `#quick-surah-picker` with an instant Arabic type-ahead input (`surah-picker.js`) that normalizes `أ/إ/آ → ا`, `ة → ه`, `ى → ي`, strips diacritics, and matches by surah number or partial Arabic name (e.g., typing `بقره` or `37` jumps immediately).
+- **Implemented:**
+  - [x] Replaced the native `<select>` dropdown with an instant Arabic type-ahead input (`surahs/javascripts/surah-picker.js`) normalizing `أ/إ/آ/ٱ → ا`, `ة → ه`, `ى → ي`, Arabic-Indic digits, and diacritics across all 114 surahs with `Enter` jump support.
 
 ### 3.3 In-Page Ayah Jump Bar & Prev/Next Surah Navigation
-- **Problem:** Long surah pages (`002-البقرة.md`, `006-الأنعام.md`) require scrolling or opening the mobile TOC drawer to see which ayahs are covered.
-- **Proposed Improvement:**
-  - [ ] At the top of each populated `surahs/verses/NNN-*.md` (via `note_types.py` hook at build time, without modifying source Markdown), render compact clickable ayah jump chips (`آية ٢` · `آية ١٩` · `آية ٤٠` …) and Prev/Next links skipping empty skeletons to the nearest populated surah.
-  - [ ] On empty skeleton pages, show a clean message indicating no notes have been added yet plus links to edit on GitHub or browse populated surahs.
+- **Implemented:**
+  - [x] `scripts/hooks/note_types.py` injects `.ayah-jump-bar` chips at the top of populated `verses/` pages and `.surah-pager` prev/next links skipping empty skeletons.
+  - [x] Empty skeleton pages render `.empty-surah-notice` with links back to homepage, studied surahs index, and direct GitHub edit URL.
 
 ### 3.4 Simplify Q&A Navigation & Mobile Performance
-- **Problem:** Visitors see three overlapping Q&A pages (`سجل-الأسئلة.md`, `أسئلة-وأجوبة.md` at 3,127 lines, and `أسئلة-وأجوبة-مختصرة.md` which is out of date). Long flat Markdown pages are heavy to scroll on mobile.
-- **Proposed Improvement:**
-  - [ ] Make `سجل-الأسئلة.md` the crisp chronological feed by session, and `أسئلة-وأجوبة.md` collapsible (`??? note` details blocks or grouped/paginated by Khatma) or clearly positioned as the full searchable archive; archive or auto-sync `أسئلة-وأجوبة-مختصرة.md` so it never drifts silently.
+- **Implemented:**
+  - [x] `surahs/javascripts/reading-mode.js` injects `.page-filter-bar` on long `/fajr/` pages (`>= 8` H2s) with normalized Arabic live filtering and collapse/expand toggles (`طيّ الشروحات` / click-on-heading).
 
 ### 3.5 Reading Mode & One-Tap WhatsApp/Link Sharing
-- **Proposed Improvement:**
-  - [ ] Add `A-` / `A+` font-size controls inside `reading-mode.js` (persisted in `localStorage`).
-  - [ ] Add a lightweight "📋 نسخ رابط الآية" button next to ayah headings so study circle participants on phones can copy clean shareable URLs in one tap without hunting for the small `🔗` permalink.
+- **Implemented:**
+  - [x] Added `أ+` / `أ-` font-size controls (`--qf-font-scale`, persisted in `localStorage`) inside `.reading-controls`.
+  - [x] Added one-tap `نسخ الرابط` buttons next to `h2[id]` note headings on `verses/` and `fajr/` pages.
 
 ---
 
-## Phase 4 — Streamlined Tadabbur Authoring Workflow
+## Phase 4 — Streamlined Tadabbur Authoring Workflow (Completed)
 
 ### 4.1 Single-Command Rebuild & Validate Wrapper (`scripts/rebuild.py`)
-- **Problem:** Contributors currently have to run 7 separate Python commands in sequence after every session.
-- **Proposed Improvement:**
-  - [ ] Add `scripts/rebuild.py` that runs `link_fajr_to_verses.py` → all `build_*.py` scripts → `validate_notes.py --strict` (with an optional `--serve` or `--build` flag for MkDocs).
+- [x] Added `scripts/rebuild.py` running `link_fajr_to_verses.py` → all `build_*.py` scripts → `build_home.py` → `validate_notes.py --strict` (plus `--hadith`, `--build`, `--serve`).
 
 ### 4.2 Smart Note Inserter CLI (`scripts/add_note.py`)
-- **Problem:** Adding a single verse note requires looking up the Uthmani text in `quran-uthmani.json`, finding the exact numerical insertion slot in `surahs/verses/NNN-اسم.md`, checking for existing ayah collisions, generating the `{: #N }` anchor, and formatting the metadata line.
-- **Proposed Improvement:**
-  - [ ] Create `scripts/add_note.py` (interactive or flag-driven):
-    - Accepts `--surah`, `--ayah`, `--tags`, `--title`, `--body-file` (or stdin).
-    - Automatically pulls exact Uthmani verse text from `obsidian-templates/data/quran-uthmani.json`.
-    - Automatically detects if `## آية N` already exists (enforcing **Augment, Don't Overwrite** by appending today's date to the metadata line and adding a `###` subsection).
-    - Inserts new ayahs in **strict ascending numerical order** with `{: #N }`.
+- [x] Added `scripts/add_note.py` supporting `--target verses|fajr`, auto Uthmani verse lookup from `quran-uthmani.json`, **Augment, Don't Overwrite** collision handling, strict ascending numerical ayah order, metadata merging, and `--dry-run`.
 
-### 4.3 Single-Source-of-Truth Q&A & Auto-Generated WhatsApp Harvest
-- **Problem:** Right now, a single session's Q&A is manually written across up to **four** places (`surahs/verses/NNN-*.md`, `surahs/fajr/أسئلة-وأجوبة.md`, `surahs/fajr/أسئلة-وأجوبة-مختصرة.md`, and `surahs/fajr/سجل-الأسئلة.md`), plus manual WhatsApp formatting.
-- **Proposed Improvement:**
-  - [ ] Designate `surahs/verses/` (and topic files in `surahs/fajr/`) as the single authored source; optionally mark Q&A blocks or short summary bullets in a structured comment/call-out so a generator script (`scripts/build_qa_digest.py`) can auto-populate `سجل-الأسئلة.md` and `أسئلة-وأجوبة-مختصرة.md`.
-  - [ ] Add `scripts/whatsapp_harvest.py [YYYY-MM-DD]` to emit both ready-to-copy WhatsApp harvest templates directly from a date's documented notes.
+### 4.3 WhatsApp Harvest Generator & Single-Source Q&A
+- [x] Added `scripts/whatsapp_harvest.py [YYYY-MM-DD]` to emit both ready-to-copy WhatsApp harvest templates directly from documented notes in `سجل-الأسئلة.md` and `verses/*.md`.
+- [ ] *Optional future enhancement:* Auto-generate `سجل-الأسئلة.md` and `أسئلة-وأجوبة-مختصرة.md` directly from structured blocks inside `verses/` (`scripts/build_qa_digest.py`) if desired.
 
 ### 4.4 Mobile-Friendly Circle Contribution Form (GitHub Issue Template)
-- **Proposed Improvement:**
-  - [ ] Add `.github/ISSUE_TEMPLATE/add-tadabbur.yml` and `.github/ISSUE_TEMPLATE/report-correction.yml` (linking directly from `surahs/المنهج-والمصادر.md` and `surahs/index.md`) so circle members can submit a question, reflection, or correction via a simple form without writing raw Markdown.
+- [x] Added `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/add-tadabbur.yml`, and `.github/ISSUE_TEMPLATE/report-correction.yml`, linked from `surahs/index.md`.
 
 ---
 

@@ -2,7 +2,7 @@
 """
 note_types.py — MkDocs hook لتنسيق الملاحظات وقت البناء، دون تعديل المصدر.
 
-يفعل ثلاثة أمور:
+يفعل أربعة أمور:
   1) شارة نوع (chip) على كل سطر ملاحظة حسب موقع الصفحة (أو وسم #سؤال في الآيات):
         verses/*  → تأمل (أو سؤال عند #سؤال)   fajr/…لغوية → لغة
         fajr/…بلاغية → بلاغة                   fajr/…فقهية → فقه
@@ -10,8 +10,11 @@ note_types.py — MkDocs hook لتنسيق الملاحظات وقت البنا�
         fajr/قواعد… → قاعدة                    fajr/أدعية… → دعاء
   2) شارات الختمة (مثل «ختمة ١» و«ختمة ٢») مستنتَجة من كل التواريخ في سطر الميتاداتا
      عبر سجل surahs/khatmas/index.md (نفس منطق build_khatmas).
-  3) على صفحات الآيات (verses/) فقط: يلفّ كل ملاحظة في <div class="tl-note">
-     ليرسم extra.css خطًّا زمنيًا رأسيًا نظيفًا دون فواصل ختمات مبعثرة.
+  3) على صفحات الآيات (verses/) فقط:
+     - شريط انتقال سريع للآيات المدارسة في أعلى الصفحة (`.ayah-jump-bar`)
+     - لفّ كل ملاحظة في `<div class="tl-note">` دون فواصل ختمات مبعثرة
+     - شريط تنقّل للسورة السابقة/التالية المتدارسة (`.surah-pager`)
+     - تنبيه مهذّب للسور التي لم تُوثَّق فيها ملاحظات بعد (`.empty-surah-notice`)
 
 يُسجَّل في mkdocs.yml تحت hooks:.
 """
@@ -34,12 +37,16 @@ RULES: list[tuple[str, tuple[str, str]]] = [
     ("أدعية", ("دعاء", "reflection")),
 ]
 
+H1_RE = re.compile(r"^#\s+\S")
 H2_RE = re.compile(r"^##\s+\S")
 NOTE_LINE_RE = re.compile(r"^(\s*)(\*\s*\d{4}-\d{2}-\d{2}\b.*)$")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 TAG_RE = re.compile(r"#([^\s#·)\]*،,]+)")
 QUESTION_TAG_RE = re.compile(r"(?:^|[\s·*])#سؤال(?=$|[\s·*،,)\]])")
+ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
+AYAH_LABEL_RE = re.compile(r"^(آي[ا|ة|ات]*\s*\d+(?:\s*[-–—]\s*\d+)?)")
+AYAH_NUM_RE = re.compile(r"آي[ا|ة|ات]*\s*(\d+)")
 _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 # صفحة فهرس الوسوم (في surahs/)؛ صفحات الملاحظات تحتها بمستوى واحد ⇒ "../"
@@ -48,20 +55,44 @@ TAGS_INDEX = "الملاحظات-حسب-الوسم.md"
 _KHATMAS: list[dict] = []   # سجل الختمات، يُحمَّل مرّة في on_config
 _khatma_for = None          # دالة المطابقة من khatmas_registry
 _tag_anchor = None          # دالة مُعرِّف قسم الوسم من tag_vocabulary
+_POPULATED_VERSES: list[tuple[int, str, str]] = []  # [(surah_num, filename, label), ...]
+_POPULATED_BY_NAME: dict[str, int] = {}
 
 
 def on_config(config):
-    """يحمّل سجل الختمات مرّة واحدة عند بدء البناء."""
-    global _KHATMAS, _khatma_for, _tag_anchor
+    """يحمّل سجل الختمات وقائمة السور المتدارسة مرّة واحدة عند بدء البناء."""
+    global _KHATMAS, _khatma_for, _tag_anchor, _POPULATED_VERSES, _POPULATED_BY_NAME
     scripts_dir = Path(__file__).resolve().parent.parent
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
     from khatmas_registry import parse_registry, khatma_for
+    from surahs import BY_NUMBER
     from tag_vocabulary import tag_anchor
+
     _khatma_for = khatma_for
     _tag_anchor = tag_anchor
-    registry = Path(config["docs_dir"]) / "khatmas" / "index.md"
-    _KHATMAS = parse_registry(registry)
+    docs_dir = Path(config["docs_dir"])
+    _KHATMAS = parse_registry(docs_dir / "khatmas" / "index.md")
+
+    pop: list[tuple[int, str, str]] = []
+    verses_dir = docs_dir / "verses"
+    if verses_dir.exists():
+        for f in sorted(verses_dir.glob("*.md")):
+            m = re.match(r"^(\d{3})-", f.name)
+            if not m:
+                continue
+            sid = int(m.group(1))
+            raw = f.read_text(encoding="utf-8")
+            has_general = "<!-- fajr-general-start -->" in raw
+            clean = re.sub(r"<!--.*?-->", "", raw, flags=re.DOTALL)
+            clean = re.sub(r"```.*?```", "", clean, flags=re.DOTALL)
+            has_h2 = bool(re.search(r"^##\s+\S", clean, re.MULTILINE))
+            if has_h2 or has_general:
+                sname = BY_NUMBER.get(sid, f.stem[4:])
+                pop.append((sid, f.name, f"{sid:03d} — {sname}"))
+    pop.sort(key=lambda x: x[0])
+    _POPULATED_VERSES = pop
+    _POPULATED_BY_NAME = {fname: idx for idx, (_, fname, _) in enumerate(pop)}
     return config
 
 
@@ -73,7 +104,7 @@ def _classify(src_path: str) -> tuple[str, str] | None:
     return None
 
 
-def _ar(n: int) -> str:
+def _ar(n: int | str) -> str:
     return str(n).translate(_AR_DIGITS)
 
 
@@ -103,12 +134,68 @@ def _linkify_tags(text: str) -> str:
     return TAG_RE.sub(repl, text)
 
 
+def _build_jump_bar(lines: list[str], h2_idx: list[int]) -> str | None:
+    chips: list[str] = []
+    for i in h2_idx:
+        raw_head = lines[i][3:].strip()
+        id_m = ATTR_ID_RE.search(raw_head)
+        clean = ATTR_ID_RE.sub("", raw_head).strip().rstrip(":").strip()
+        num_m = AYAH_NUM_RE.search(clean)
+        anchor = id_m.group(1) if id_m else (num_m.group(1) if num_m else "")
+        if not anchor:
+            continue
+        lbl_m = AYAH_LABEL_RE.match(clean)
+        label = _ar(lbl_m.group(1)) if lbl_m else clean[:24]
+        chips.append(f'<a class="ayah-jump-chip" href="#{anchor}">{label}</a>')
+    if not chips:
+        return None
+    return (
+        '<div class="ayah-jump-bar" aria-label="الانتقال السريع للآيات">\n'
+        f'  <span class="ayah-jump-label">⚡ الآيات المدارسة ({_ar(len(chips))}):</span>\n'
+        f'  {"".join(chips)}\n'
+        "</div>"
+    )
+
+
+def _build_surah_pager(filename: str) -> str | None:
+    idx = _POPULATED_BY_NAME.get(filename)
+    if idx is None or len(_POPULATED_VERSES) < 2:
+        return None
+    prev_link = ""
+    next_link = ""
+    if idx > 0:
+        _, p_file, p_label = _POPULATED_VERSES[idx - 1]
+        prev_link = f'<span class="surah-pager-prev" markdown="1">[→ السورة السابقة: {p_label}]({p_file})</span>'
+    if idx + 1 < len(_POPULATED_VERSES):
+        _, n_file, n_label = _POPULATED_VERSES[idx + 1]
+        next_link = f'<span class="surah-pager-next" markdown="1">[السورة التالية: {n_label} ←]({n_file})</span>'
+    if not prev_link and not next_link:
+        return None
+    return f'\n---\n\n<div class="surah-pager" markdown="1">\n{prev_link}\n{next_link}\n</div>'
+
+
+def _build_empty_notice(filename: str) -> str:
+    edit_url = f"https://github.com/JohanLiebert66/quran-fagr/edit/main/surahs/verses/{filename}"
+    return (
+        '\n<div class="empty-surah-notice" markdown="1">\n\n'
+        "### 📖 لم تُوثَّق تدبرات لهذه السورة بعد\n\n"
+        "لم تُضَف ملاحظات أو تساؤلات لحلقة الفجر في هذه السورة حتى الآن.\n\n"
+        f"- [🏠 العودة إلى الصفحة الرئيسية](../index.md)\n"
+        f"- [📚 تصفح السور المتدارسة حالياً](../notes-by-surah.md)\n"
+        f"- [✏️ إضافة أول تدبر عبر GitHub]({edit_url})\n\n"
+        "</div>\n"
+    )
+
+
 def on_page_markdown(markdown: str, *, page, config, files) -> str:
-    kind = _classify(page.file.src_path)
+    norm_path = page.file.src_path.replace("\\", "/")
+    kind = _classify(norm_path)
     if kind is None:
         return markdown
     default_label, default_css = kind
-    is_verses = "verses/" in page.file.src_path.replace("\\", "/")
+    is_verses = "verses/" in norm_path
+    filename = Path(norm_path).name
+    is_verses_surah = is_verses and bool(re.match(r"^\d{3}-", filename))
 
     lines = markdown.split("\n")
     n = len(lines)
@@ -164,12 +251,28 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
     if not is_verses:
         return "\n".join(lines)
 
-    # صفحات الآيات: لفّ كل ملاحظة في .tl-note (دون فواصل ختمات لأن الترتيب رقمي بالآية)
     h2_idx = [i for i in range(n) if h2[i]]
     if not h2_idx:
-        return "\n".join(lines)
+        out_empty = list(lines)
+        if is_verses_surah:
+            if filename in _POPULATED_BY_NAME:
+                pager = _build_surah_pager(filename)
+                if pager:
+                    out_empty.append(pager)
+            else:
+                out_empty.append(_build_empty_notice(filename))
+        return "\n".join(out_empty)
 
-    out: list[str] = list(lines[: h2_idx[0]])   # ما قبل أول عنوان ملاحظة
+    # صفحات الآيات المتدارسة: شريط القفز السريع للآيات + لفّ كل ملاحظة في .tl-note + تنقّل السور
+    preamble = list(lines[: h2_idx[0]])
+    if is_verses_surah:
+        jump_bar = _build_jump_bar(lines, h2_idx)
+        if jump_bar:
+            h1_pos = next((idx for idx, ln in enumerate(preamble) if H1_RE.match(ln)), -1)
+            insert_at = h1_pos + 1 if h1_pos >= 0 else 0
+            preamble = preamble[:insert_at] + ["", jump_bar, ""] + preamble[insert_at:]
+
+    out: list[str] = preamble
     for s, start in enumerate(h2_idx):
         end = h2_idx[s + 1] if s + 1 < len(h2_idx) else n
         section = lines[start:end]
@@ -185,4 +288,9 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
         out.extend(section)
         out.append("")
         out.append("</div>")
+
+    if is_verses_surah:
+        pager = _build_surah_pager(filename)
+        if pager:
+            out.append(pager)
     return "\n".join(out)

@@ -7,10 +7,10 @@
   --md-code-font-family: "JetBrains Mono", "Roboto Mono", Consolas, monospace;
 }
 
-/* النص الأساسي: تكبير المقاس ومساحة بين الأسطر لراحة قراءة العربية */
+/* النص الأساسي: تكبير المقاس ومساحة بين الأسطر لراحة قراءة العربية (يدعم أ+/أ-) */
 .md-typeset {
   font-family: var(--md-text-font-family);
-  font-size: 1.05rem;       /* ~16.8px — أوضح مع الحركات */
+  font-size: calc(1.05rem * var(--qf-font-scale, 1));
   line-height: 1.95;
 }
 
@@ -247,13 +247,19 @@
   margin-top: 0;
 }
 
-/* ---------- وضع القراءة (reading mode) ----------
-   زرّ عائم (reading-mode.js) يبدّل الصنف reading-mode على <body>. */
-.reading-toggle {
+/* ---------- أدوات القراءة العائمة (reading mode + أ+/أ-) ---------- */
+.reading-controls {
   position: fixed;
   bottom: 1.3rem;
   inset-inline-start: 1.3rem;
   z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+.reading-toggle {
+  position: static;
   width: 3rem;
   height: 3rem;
   padding: 0;
@@ -270,6 +276,26 @@
 }
 .reading-toggle:hover { transform: scale(1.07); }
 .reading-toggle.is-on { background: var(--md-accent-fg-color); }
+.reading-font-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  border: 1px solid rgba(0, 150, 136, .35);
+  border-radius: 50%;
+  background: var(--md-default-bg-color);
+  color: var(--md-primary-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
+  transition: transform .15s, background .15s;
+}
+.reading-font-btn:hover {
+  transform: scale(1.07);
+  background: var(--md-primary-fg-color);
+  color: #fff;
+}
 
 /* عند تفعيل وضع القراءة: أخفِ التنقّل، وضِّق العمود، وكبّر النص */
 body.reading-mode .md-sidebar,
@@ -277,8 +303,8 @@ body.reading-mode .md-tabs { display: none; }
 
 body.reading-mode .md-main__inner { margin-top: 0; }
 body.reading-mode .md-content { max-width: 46rem; margin: 0 auto; }
-body.reading-mode .md-typeset { font-size: 1.28rem; line-height: 2.15; }
-body.reading-mode .md-typeset blockquote { font-size: 1.45rem; }
+body.reading-mode .md-typeset { font-size: calc(1.28rem * var(--qf-font-scale, 1)); line-height: 2.15; }
+body.reading-mode .md-typeset blockquote { font-size: calc(1.45rem * var(--qf-font-scale, 1)); }
 
 /* ---------- الصفحة الرئيسية: أزرار وفهرس السور السريع ---------- */
 .quick-action-bar {
@@ -367,3 +393,256 @@ body.reading-mode .md-typeset blockquote { font-size: 1.45rem; }
   box-shadow: 0 3px 8px rgba(0, 150, 136, 0.3);
 }
 
+
+/* ---------- تحسينات الصفحة الرئيسية: شريط الإحصائيات والبحث الفوري وتصفية السور ---------- */
+.surah-picker-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.9em;
+}
+.surah-picker-header .surah-picker-title {
+  margin-bottom: 0;
+}
+.home-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.home-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 150, 136, 0.1);
+  border: 1px solid rgba(0, 150, 136, 0.28);
+  color: var(--md-primary-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.surah-search-input {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  font-family: "Cairo", "Noto Naskh Arabic", sans-serif;
+  border: 1.5px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  background-color: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.surah-search-input:focus {
+  outline: none;
+  border-color: var(--md-primary-fg-color);
+  box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.2);
+}
+.surah-filter-tabs {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.surah-filter-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(0, 150, 136, 0.35);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.surah-filter-btn:hover {
+  border-color: var(--md-primary-fg-color);
+}
+.surah-filter-btn.is-active {
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+  color: #fff;
+}
+.surah-grid[data-mode="populated"] .surah-chip--empty:not(.is-search-match) {
+  display: none;
+}
+.surah-chip {
+  justify-content: space-between;
+  gap: 6px;
+}
+.surah-chip--empty {
+  opacity: 0.55;
+  background: transparent;
+  border-style: dashed;
+}
+.surah-chip--empty:hover {
+  opacity: 1;
+}
+.surah-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 150, 136, 0.16);
+  color: var(--md-primary-fg-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.surah-chip:hover .surah-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+.surah-empty-msg {
+  margin: 0.8em 0 0;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.95rem;
+}
+
+/* ---------- شريط القفز للآيات، تنقّل السور، إشعار السور الفارغة، زر النسخ، وتصفية الفجر ---------- */
+.ayah-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0.85em 1.1em;
+  margin: 0.8em 0 1.6em;
+  border-radius: 10px;
+  background: rgba(0, 150, 136, 0.07);
+  border: 1px solid rgba(0, 150, 136, 0.25);
+}
+.ayah-jump-label {
+  font-family: "Cairo", sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--md-primary-fg-color);
+  margin-inline-end: 4px;
+}
+.ayah-jump-chip {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--md-default-bg-color);
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  color: var(--md-default-fg-color) !important;
+  font-family: "Cairo", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: all 0.15s ease;
+}
+.ayah-jump-chip:hover {
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+  color: #fff !important;
+}
+
+.surah-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2.2em;
+  font-family: "Cairo", sans-serif;
+  font-weight: 600;
+}
+.surah-pager a {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  background: rgba(0, 150, 136, 0.06);
+  text-decoration: none;
+}
+.surah-pager a:hover {
+  background: var(--md-primary-fg-color);
+  color: #fff !important;
+}
+
+.empty-surah-notice {
+  margin-top: 1.5em;
+  padding: 1.2em 1.5em;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(0, 150, 136, 0.35);
+  background: rgba(0, 150, 136, 0.05);
+}
+
+.qf-share-btn {
+  margin-inline-start: 0.65em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+}
+.qf-share-btn:hover {
+  opacity: 1;
+  border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-fg-color);
+}
+
+.page-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0.75em 1em;
+  margin: 1em 0 1.4em;
+  border-radius: 10px;
+  background: var(--md-code-bg-color);
+  border: 1px solid rgba(0, 150, 136, 0.25);
+}
+.page-filter-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: "Cairo", "Noto Naskh Arabic", sans-serif;
+  font-size: 0.94rem;
+}
+.page-collapse-btn {
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 150, 136, 0.35);
+  background: var(--md-default-bg-color);
+  color: var(--md-primary-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.page-collapse-btn:hover {
+  background: var(--md-primary-fg-color);
+  color: #fff;
+}
+.page-filter-count {
+  font-family: "Cairo", sans-serif;
+  font-size: 0.84rem;
+  color: var(--md-default-fg-color--light);
+}
+.qf-collapsible-h2 {
+  cursor: pointer;
+}
+.qf-heading-collapsed::after {
+  content: " (مطوي — انقر للفتح)";
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--md-default-fg-color--light);
+}
+.qf-hidden-node,
+.qf-collapsed-node {
+  display: none !important;
+}

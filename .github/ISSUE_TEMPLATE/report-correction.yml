@@ -1,0 +1,28 @@
+name: "✏️ استدراك وتصويب علمي"
+description: "الإبلاغ عن خطأ في عزو حديث، نقل تفسير، رسم آية، أو رابط في الموقع"
+title: "[تصويب] "
+labels: ["correction"]
+body:
+  - type: input
+    id: page_url
+    attributes:
+      label: "رابط الصفحة أو اسم السورة / الباب"
+      placeholder: "مثال: https://johanliebert66.github.io/quran-fagr/verses/037-الصافات/#175"
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue_desc
+    attributes:
+      label: "بيان الملحوظة أو الخطأ"
+      description: "نرحب بكل استدراك علمي موثق في النقل أو التخريج أو اللغة"
+    validations:
+      required: true
+
+  - type: textarea
+    id: source_ref
+    attributes:
+      label: "المصدر الصحيح المقترح (إن وُجد)"
+      placeholder: "مثال: تفسير الطبري أو صحيح البخاري رقم ..."
+    validations:
+      required: false

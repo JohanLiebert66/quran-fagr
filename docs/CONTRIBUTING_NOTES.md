@@ -65,36 +65,24 @@ A practical guide for adding verse reflections (*تدبر الآيات*) and Faj
 
 ## 3. Authoring Channels
 
-1. **Obsidian + Templater (Desktop):**
+1. **Smart CLI Inserter (Fastest for Local/Agent Use):**
+   - Run `python scripts/add_note.py` (interactive or with flags like `--surah 37 --ayah 92 --tags "لغة تدبر" --title "..." --body "..."`). Automatically fetches exact Uthmani text, enforces ascending ayah order, and augments existing ayahs without overwriting.
+2. **Obsidian + Templater (Desktop):**
    - Open the vault root (`quran-fagr/`).
    - Open target file in `surahs/verses/` or `surahs/fajr/`, place cursor in the right position, and insert `verse-note` or `fajr-note` from `obsidian-templates/` (note: for `verses/`, place the cursor in numerical ayah order, *not* blindly at the top).
-2. **Local Editor / CLI:**
-   - Edit Markdown directly, run `python scripts/note.py ...` for metadata, then run the rebuild & validation sequence below.
-3. **GitHub Web Editor (Mobile / Any Browser):**
-   - Open the file in `JohanLiebert66/quran-fagr`, click Edit (`✏️`), paste the formatted block, and commit to `main`. GitHub Actions validates and deploys within ~2 minutes.
+3. **GitHub Web Editor or Mobile Issue Forms (Any Browser/Phone):**
+   - Open the file in `JohanLiebert66/quran-fagr`, click Edit (`✏️`), paste the formatted block, and commit to `main`; or submit via `.github/ISSUE_TEMPLATE/` (`اضافة فائدة أو سؤال تدبري` / `استدراك وتصويب علمي`). GitHub Actions validates and deploys within ~2 minutes.
 
 ---
 
 ## 4. Rebuild, Validate & Publish (Local Workflow)
 
 ```powershell
-# 1. Link Fajr insights back into surahs/verses/ and refresh all derived indexes
-python scripts/link_fajr_to_verses.py
-python scripts/build_khatmas.py
-python scripts/build_surah_index.py
-python scripts/build_whatsnew.py
-python scripts/build_tags_index.py
-python scripts/build_tags_doc.py
-python scripts/build_ayah_compare.py
+# 1. Link Fajr insights, refresh all derived indexes + homepage, and run strict validation + MkDocs build
+python scripts/rebuild.py --hadith --build
 
-# 2. Run strict validation (must pass with 0 errors and 0 warnings)
-python scripts/validate_notes.py --strict
-
-# 3. Optional: check MkDocs build
-python -m mkdocs build --strict
-
-# 4. Stage ONLY the specific files you changed (never `git add -A`) and push to main
-git add surahs/verses/... surahs/fajr/... surahs/notes-by-surah.md surahs/whats-new.md surahs/khatmas/... surahs/الملاحظات-حسب-الوسم.md surahs/مقارنة-التدبر.md
+# 2. Stage ONLY the specific files you changed (never `git add -A`) and push to main
+git add surahs/verses/... surahs/fajr/... surahs/index.md surahs/notes-by-surah.md surahs/whats-new.md surahs/khatmas/... surahs/الملاحظات-حسب-الوسم.md surahs/مقارنة-التدبر.md
 git commit -m "notes: <description>"
 git push origin main
 ```

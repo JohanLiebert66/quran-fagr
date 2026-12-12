@@ -9,19 +9,26 @@ description: "مسار إعادة بناء الفهارس والروابط وف�
 
 ---
 
-## التسلسل القياسي للبناء والفحص (PowerShell 5.1)
+## الأمر الموحّد الموصى به (PowerShell 5.1)
+
+```powershell
+python scripts/rebuild.py --hadith --build
+```
+
+## التسلسل التفصيلي للبناء والفحص (الذي ينفّذه `rebuild.py` بالترتيب)
 
 ```powershell
 # 1. ربط مشاركات الفجر داخل صفحات الآيات
 python scripts/link_fajr_to_verses.py
 
-# 2. توليد جميع الصفحات المشتقة والفهارس
+# 2. توليد جميع الصفحات المشتقة والفهارس والصفحة الرئيسية
 python scripts/build_khatmas.py
 python scripts/build_surah_index.py
 python scripts/build_whatsnew.py
 python scripts/build_tags_index.py
 python scripts/build_tags_doc.py
 python scripts/build_ayah_compare.py
+python scripts/build_home.py
 
 # 3. التحقق الصارم من الميتاداتا والروابط والترتيب الرقمي للآيات
 python scripts/validate_notes.py --strict

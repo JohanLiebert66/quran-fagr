@@ -72,3 +72,13 @@ A chronological record of durable architectural, workflow, and scholarly decisio
   2. Wire `الملاحظات-حسب-الوسم.md`, `معجم-الوسوم.md`, and `مقارنة-التدبر.md` into the `الوسوم` navigation tab, and parse all metadata dates across builders and `note_types.py` (without `.tl-sep` dividers on numerically ordered `verses/` pages).
   3. Decompose repeating project workflows into modular skills under `.agents/skills/` (`quran-fagr-notes`, `end-of-session-ship`, `start-new-khatma`, `site-build-and-verify`) and retire obsolete `daily-update.ps1` and `fajr-notes.xlsx`.
 - **Consequences:** Navigation stays inside curated study-circle content, inline tags and multi-date revisits work end-to-end, and any agent/contributor can invoke focused checklists for recurring operations.
+
+## ADR-010 — Auto-Generated Smart Homepage, Build-Time Ayah Navigation & Authoring CLI Suite
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Context:** Manually maintaining homepage surah stats/Khatma buttons caused drift, 64 empty skeleton surahs diluted the 50 populated surahs, long `fajr/` pages were heavy to browse on mobile, and adding/rebuilding notes required chaining 8+ commands manually.
+- **Decision:**
+  1. Generate homepage stats, populated-vs-empty surah picker, recent surahs, and Khatma lists deterministically via `scripts/build_home.py` + `surahs/javascripts/surah-picker.js` (defaulting to populated surahs with live search across all 114).
+  2. Inject build-time ayah jump bars, prev/next populated-surah pagers, and empty-surah notices via `scripts/hooks/note_types.py` without polluting source Markdown, and enhance `reading-mode.js` with `أ+`/`أ-` font scaling, one-tap anchor copy, and in-page Q&A search/collapse.
+  3. Provide `scripts/rebuild.py`, `scripts/add_note.py`, `scripts/whatsapp_harvest.py`, and `.github/ISSUE_TEMPLATE/` forms to streamline daily authoring and mobile community contributions.
+- **Consequences:** Zero homepage drift, instant mobile/desktop navigation, and one-command authoring/rebuild workflows.

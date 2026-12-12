@@ -1,0 +1,41 @@
+name: "📖 إضافة فائدة أو سؤال تدبري"
+description: "إرسال تأمل قرآني، سؤال في التفسير، أو فائدة لغوية/بلاغية من الهاتف دون كتابة Markdown"
+title: "[تدبر] "
+labels: ["tadabbur"]
+body:
+  - type: dropdown
+    id: note_type
+    attributes:
+      label: "نوع المشاركة"
+      options:
+        - "تدبر آية محددة (#تدبر)"
+        - "سؤال في التفسير أو اللغة (#سؤال)"
+        - "فائدة لغوية / مفردات"
+        - "لطيفة بلاغية"
+        - "فائدة فقهية أو تجويد"
+    validations:
+      required: true
+
+  - type: input
+    id: surah_ayah
+    attributes:
+      label: "السورة ورقم الآية (إن وُجدت)"
+      placeholder: "مثال: الصافات 175"
+    validations:
+      required: false
+
+  - type: input
+    id: topic_title
+    attributes:
+      label: "عنوان الفائدة أو نص السؤال"
+      placeholder: "مثال: ما الفرق بين وَأَبْصِرْهُمْ ووَأَبْصِرْ؟"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "التفاصيل والتأمل أو المراجع المذكورة في الحلقة"
+      placeholder: "اكتب خلاصة الفائدة أو التساؤل هنا..."
+    validations:
+      required: true

@@ -18,24 +18,15 @@ description: "إجراء بدء ختمة جديدة في quran-fagr: إغلاق 
    | 4 | ختمة الفجر الرابعة | YYYY-MM-DD | — |
    ```
 
-### 2. توليد صفحات الختمات وترتيب التنقل تلقائياً
+### 2. توليد صفحات الختمات وتحديث الصفحة الرئيسية تلقائياً
 ```powershell
-python scripts/build_khatmas.py
+python scripts/rebuild.py --build
 ```
-- يُنشئ السكربت ملف `surahs/khatmas/00N-اسم-الختمة.md` تلقائياً ويُحدّث `surahs/khatmas/.pages` بحيث تتصدر الختمة الأحدث القائمة الجانبية.
+- يُحدّث `build_khatmas.py` ملف `surahs/khatmas/00N-اسم-الختمة.md` و`surahs/khatmas/.pages` (الأحدث أولاً).
+- يُحدّث `build_home.py` تلقائياً زرّ «الختمة الجارية» وقائمة سجل الختمات في `surahs/index.md`.
 
-### 3. تحديث لوحة الصفحة الرئيسية (`surahs/index.md`)
-- حدّث زر الإجراء السريع الأول ليشير إلى ملف الختمة الجارية الجديدة:
-  `[🟢 **الختمة [الترتيب] الجارية (الأحدث)**](khatmas/00N-اسم-الختمة.md){ .md-button .md-button--primary }`
-- أضف الختمة الجديدة في صدارة قائمة **سجل الختمات** داخل بطاقة «ختمات مدارسة الفجر» في `surahs/index.md`.
-
-### 4. تحديث وثيقة الحالة والفحص الشامل
-- حدّث جدول الختمات في [`docs/STATE.md`](../../../docs/STATE.md).
-- شغّل الفحص والبناء الصارمين للتحقق من سلامة كافة الروابط والأزرار:
-  ```powershell
-  python scripts/validate_notes.py --strict
-  python -m mkdocs build --strict
-  ```
+### 3. تحديث وثيقة الحالة
+- حدّث جدول الختمات في [`docs/STATE.md`](../../../docs/STATE.md) ثم تحقّق من سلامة البناء (`rebuild.py --build` أعلاه).
 
 ### 5. الحفظ والنشر
 ```powershell

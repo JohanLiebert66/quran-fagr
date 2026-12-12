@@ -1,6 +1,6 @@
 # Project State — `quran-fagr`
 
-> **Last Verified:** 2026-12-12 (Post Phase 1 & Phase 2 completion)  
+> **Last Verified:** 2026-12-12 (Post Phases 1–4 completion on `feat/docs-fixes-and-ux`)  
 > **Live Site:** https://johanliebert66.github.io/quran-fagr/  
 > **Repository:** `JohanLiebert66/quran-fagr` (branch `main` → GitHub Actions deploys to `gh-pages`)
 
@@ -22,8 +22,8 @@
 
 ### A. Hand-Authored Study Notes
 - **Verse Reflections (`surahs/verses/`):** 114 surah files total
-  - **49 files** contain hand-written verse reflections (**135** `##` ayah sections total).
-  - **65 files** are empty skeleton files (`# NNN — اسم` + HTML comment template).
+  - **50 files** populated (**49** with hand-written `##` ayah reflections totaling **135** sections, plus `001-الفاتحة.md` with auto-linked general Fajr benefits).
+  - **64 files** are empty skeleton files (`# NNN — اسم` + HTML comment template, rendering `.empty-surah-notice` at build time).
   - All metadata links unified to `../verses/NNN-اسم.md` (0 legacy `../quran/` links remain in `verses/` and `fajr/`).
 - **Fajr Circle Categories (`surahs/fajr/`):**
   - `أسئلة-وأجوبة.md`: **131** H2 entries (3,127 lines) — primary unabridged Q&A archive
@@ -58,4 +58,4 @@
 
 ## 3. Remaining Backlog
 
-Phase 1 (critical bug fixes) and Phase 2 (documentation alignment, modular repeating-workflow skills, and repo cleanup) are complete. Remaining UX and authoring-automation enhancements are tracked in [ROADMAP.md](ROADMAP.md) Phases 3–5.
+Phases 1–4 are complete (see [ROADMAP.md](ROADMAP.md) for the few optional future backlog items such as automatic Q&A digest generation from `verses/`, Vane local RAG integration, and Khatma PDF export).

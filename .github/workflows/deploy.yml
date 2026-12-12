@@ -53,6 +53,7 @@ jobs:
           python scripts/build_tags_doc.py
           python scripts/build_tags_index.py
           python scripts/build_ayah_compare.py
+          python scripts/build_home.py
 
       - name: Configure git identity
         run: |

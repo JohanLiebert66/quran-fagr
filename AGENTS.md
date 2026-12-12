@@ -96,26 +96,24 @@ python scripts/validate_hadith.py "إنما الأعمال بالنيات"
 python scripts/validate_hadith.py --check-notes
 ```
 
-### B. Note Formatting Helper
+### B. Note Authoring & Harvest Helpers
 ```powershell
 # Generate a properly formatted metadata line
 python scripts/note.py 37 175 لغة بلاغة
+
+# Insert or augment a verse/fajr note with auto Uthmani lookup & strict ascending order
+python scripts/add_note.py --surah 37 --ayah 92 --tags "لغة تدبر" --title "عنوان" --body "نص..."
+
+# Generate ready-to-copy WhatsApp harvest messages for a session date
+python scripts/whatsapp_harvest.py 2026-12-12
 ```
 
 ### C. Post-Session Rebuild & Strict Validation
-Run in this order before committing session notes:
+Run the single-command wrapper before committing session notes:
 ```powershell
-python scripts/link_fajr_to_verses.py
-python scripts/build_khatmas.py
-python scripts/build_surah_index.py
-python scripts/build_whatsnew.py
-python scripts/build_tags_index.py
-python scripts/build_tags_doc.py
-python scripts/build_ayah_compare.py
-python scripts/validate_notes.py --strict
-python scripts/validate_hadith.py --check-notes
-python -m mkdocs build --strict
+python scripts/rebuild.py --hadith --build
 ```
+(Or run the individual steps in order: `link_fajr_to_verses.py` → `build_khatmas.py` → `build_surah_index.py` → `build_whatsnew.py` → `build_tags_index.py` → `build_tags_doc.py` → `build_ayah_compare.py` → `build_home.py` → `validate_notes.py --strict` → `validate_hadith.py --check-notes` → `python -m mkdocs build --strict`.)
 
 ### D. Local Preview & Strict Build Check
 ```powershell
