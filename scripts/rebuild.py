@@ -26,6 +26,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPTS_DIR.parent
 
 BUILD_PIPELINE = [
+    "build_qa_digest.py",
     "link_fajr_to_verses.py",
     "build_benefit_hubs.py",
     "build_khatmas.py",

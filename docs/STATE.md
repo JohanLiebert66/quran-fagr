@@ -1,6 +1,6 @@
 # Project State — `quran-fagr`
 
-> **Last Verified:** 2026-12-12 (Post Phases 1–4 completion on `feat/docs-fixes-and-ux`)  
+> **Last Verified:** 2026-12-12 (Phase 6 UX, Search Normalization, PWA & Single-Source Q&A on `feat/phase6-ux-search-pwa`)  
 > **Live Site:** https://johanliebert66.github.io/quran-fagr/  
 > **Repository:** `JohanLiebert66/quran-fagr` (branch `main` → GitHub Actions deploys to `gh-pages`)
 
@@ -11,10 +11,11 @@
 | Component | Status | Notes |
 | :--- | :--- | :--- |
 | Static Site Build (`python -m mkdocs build --strict`) | Passing | Clean strict build with zero errors or anchor warnings |
-| Deploy Workflow (`.github/workflows/deploy.yml`) | Operational | Runs `validate_notes.py`, `link_fajr_to_verses.py`, all `build_*.py` scripts, and deploys `gh-pages`; ignores root/agent/doc paths |
-| PR Note Validation (`.github/workflows/validate.yml`) | Operational | Runs `python scripts/validate_notes.py` on pull requests to `main` |
-| Strict Note Validator (`python scripts/validate_notes.py --strict`) | Passing | **516 metadata lines** checked in `surahs/`: **0 errors**, **0 warnings** (includes `#فرع-...` benefit taxonomy checks) |
+| Deploy Workflow (`.github/workflows/deploy.yml`) | Operational | Runs `validate_notes.py --strict`, `build_qa_digest.py`, derived builders, `--strict` post-check, and `mkdocs gh-deploy --strict` |
+| PR Note Validation (`.github/workflows/validate.yml`) | Operational | Runs `python scripts/validate_notes.py --strict` on pull requests to `main` |
+| Strict Note Validator (`python scripts/validate_notes.py --strict`) | Passing | **544 metadata lines** checked in `surahs/`: **0 errors**, **0 warnings** (includes `#فرع-...` benefit taxonomy checks) |
 | Hadith Audit (`python scripts/validate_hadith.py --check-notes`) | Passing | Scans both `surahs/fajr/` and `surahs/verses/` (123 files checked, UTF-8 safe) |
+| Unified Local Search (`scripts/search_local.py`) | Operational | `data/local_search.db` (SQLite FTS5, gitignored): **52,913** normalized records (404 notes, 6,236 Quran, 15,152 Hadith, 31,121 Tafsir) |
 
 ---
 
@@ -26,9 +27,9 @@
   - **64 files** are empty skeleton files (`# NNN — اسم` + HTML comment template, rendering `.empty-surah-notice` at build time).
   - All metadata links unified to `../verses/NNN-اسم.md` (0 legacy `../quran/` links remain in `verses/` and `fajr/`).
 - **Fajr Circle Categories (`surahs/fajr/`):**
-  - `أسئلة-وأجوبة.md`: **131** H2 entries (3,127 lines) — primary unabridged Q&A archive
-  - `أسئلة-وأجوبة-مختصرة.md`: **103** H2 entries (1,050 lines) — excluded from automated index duplication (`build_khatmas`, `build_whatsnew`, `build_surah_index`, `build_tags_index`)
-  - `سجل-الأسئلة.md`: **36** H2 session entries (379 lines)
+  - `أسئلة-وأجوبة.md`: **131** H2 entries (127 dated Q&As; canonical single source of truth)
+  - `أسئلة-وأجوبة-مختصرة.md`: **127** auto-generated brief cards (`build_qa_digest.py` + `scripts/qa_summaries.json`, 100% synced with `أسئلة-وأجوبة.md`, excluded from index duplication)
+  - `سجل-الأسئلة.md`: **40** auto-generated session logs across **127** Q&As (`build_qa_digest.py`, unified format feeding `whatsapp_harvest.py`)
   - `فوائد-لغوية.md`: **63** H2 entries (tagged across 4 `#فرع-...` sub-categories + interactive filter)
   - `فوائد-بلاغية.md`: **43** H2 entries (tagged across 4 `#فرع-...` sub-categories + interactive filter)
   - `قواعد-وتنبيهات-عامة.md`: **7** H2 entries (157 lines)
@@ -57,6 +58,10 @@
 
 ---
 
+- `surahs/assets/daily-pool.json`: **240** curated reflections powering the homepage «تدبّر اليوم» card (`build_home.py`).
+- Site-wide PWA & Sharing (`manifest.webmanifest`, `sw.js`, `overrides/main.html`, `assets/og-card.png`, `assets/icons/icon-{192,512}.png`).
+- Normalized Arabic `search_index.json` (6,336 docs; `boost: 5.0` for Circle notes vs. `0.25` for AI tabs + client filter pill).
+
 ## 3. Remaining Backlog
 
-Phases 1–4 are complete (see [ROADMAP.md](ROADMAP.md) for the few optional future backlog items such as automatic Q&A digest generation from `verses/`, Vane local RAG integration, and Khatma PDF export).
+Phases 1–6 are complete and deployed workflows are strictly validated (`--strict`). Future optional ideas can be added to [ROADMAP.md](ROADMAP.md) if needed.

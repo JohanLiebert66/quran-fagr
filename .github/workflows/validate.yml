@@ -24,4 +24,4 @@ jobs:
 
       # validate_notes.py لا يحتاج تبعيات خارجية (مكتبة قياسية + surahs.py محليًا)
       - name: Validate note metadata
-        run: python scripts/validate_notes.py
+        run: python scripts/validate_notes.py --strict

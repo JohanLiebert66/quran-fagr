@@ -12,6 +12,8 @@ build_home.py — يُحدّث لوحة الصفحة الرئيسية (`surahs/i
 """
 from __future__ import annotations
 
+import html
+import json
 import re
 import sys
 from datetime import date
@@ -32,6 +34,10 @@ SURAHS_DIR = PROJECT / "surahs"
 VERSES_DIR = SURAHS_DIR / "verses"
 KHATMAS_REG = SURAHS_DIR / "khatmas" / "index.md"
 HOME_MD = SURAHS_DIR / "index.md"
+DAILY_POOL_JSON = SURAHS_DIR / "assets" / "daily-pool.json"
+
+ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
+META_RE = re.compile(r"^\s*\*\s*(\d{4}-\d{2}-\d{2}\b.*)\*\s*$", re.MULTILINE)
 
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 HEAD_RE = re.compile(r"^##\s+\S", re.MULTILINE)
@@ -188,14 +194,162 @@ def build_khatmas_list(khatmas: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _clean_md_excerpt(raw: str, limit: int = 220) -> str:
+    txt = re.sub(r"<!--.*?-->", " ", raw, flags=re.DOTALL)
+    txt = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", txt)
+    txt = re.sub(r"[*_`~]+", "", txt)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    if len(txt) <= limit:
+        return txt
+    cut = txt[:limit]
+    sp = cut.rfind(" ")
+    if sp > int(limit * 0.55):
+        cut = cut[:sp]
+    return cut.rstrip("،؛. ") + "…"
+
+
+def _extract_reflection_fields(sec: str) -> tuple[str, str]:
+    quote = ""
+    parts: list[str] = []
+    for ln in sec.splitlines():
+        s = ln.strip()
+        if not s or s == "---" or META_RE.match(s):
+            continue
+        if s.startswith(">"):
+            q = s.lstrip(">").strip()
+            if not quote and q and not q.startswith(("📜", "🔗")):
+                quote = q
+            continue
+        if s.startswith("#") or s.startswith("📜") or "الروابط:" in s:
+            continue
+        s = re.sub(r"^[-*•]\s+", "", s)
+        s = re.sub(r"^\d+\.\s+", "", s)
+        c = _clean_md_excerpt(s, limit=260)
+        if len(c) >= 14:
+            parts.append(c)
+        if len(" ".join(parts)) >= 220:
+            break
+    return _clean_md_excerpt(quote, 180) if quote else "", _clean_md_excerpt(" ".join(parts), 220)
+
+
+def build_daily_pool() -> list[dict]:
+    """يجمع عينات تدبرية موثقة لبطاقة «تدبر اليوم» على الرئيسية ويكتب assets/daily-pool.json."""
+    pool: list[dict] = []
+
+    # 1) تدبرات الآيات
+    for f in sorted(VERSES_DIR.glob("[0-9][0-9][0-9]-*.md")):
+        sid = int(f.name[:3])
+        sname = BY_NUMBER.get(sid, f.stem[4:])
+        raw = re.sub(r"<!--.*?-->", "", f.read_text(encoding="utf-8"), flags=re.DOTALL)
+        heads = list(re.finditer(r"^##\s+(.+)$", raw, re.MULTILINE))
+        for idx, h in enumerate(heads):
+            sec = raw[h.end():(heads[idx + 1].start() if idx + 1 < len(heads) else len(raw))]
+            mm = META_RE.search(sec)
+            if not mm:
+                continue
+            dates = DATE_RE.findall(mm.group(1))
+            dt = "-".join(max(dates)) if dates else ""
+            hd = h.group(1).strip()
+            idm = ATTR_ID_RE.search(hd)
+            clean_hd = ATTR_ID_RE.sub("", hd).strip().rstrip(":")
+            am = re.search(r"آي[ا|ة|ات]*\s*(\d+)", clean_hd)
+            anch = idm.group(1) if idm else (am.group(1) if am else "")
+            quote, excerpt = _extract_reflection_fields(sec)
+            if not excerpt:
+                continue
+            h3m = re.search(r"^###\s+(.+)$", sec, re.MULTILINE)
+            subtitle = ATTR_ID_RE.sub("", h3m.group(1)).strip() if h3m else ""
+            title = f"{sname} — {clean_hd}" + (f": {subtitle}" if subtitle else "")
+            pool.append({
+                "title": title,
+                "quote": quote,
+                "excerpt": excerpt,
+                "url": f"verses/{f.stem}/#{anch}" if anch else f"verses/{f.stem}/",
+                "kind": "تدبر آية",
+                "date": dt,
+            })
+
+    # 2) فوائد لغوية وبلاغية + مختصر الأسئلة (مع ربط كامل بالشرح الأصلي)
+    fajr_sources = [
+        (SURAHS_DIR / "fajr" / "فوائد-لغوية.md", "فوائد-لغوية", "فائدة لغوية"),
+        (SURAHS_DIR / "fajr" / "فوائد-بلاغية.md", "فوائد-بلاغية", "فائدة بلاغية"),
+        (SURAHS_DIR / "fajr" / "أسئلة-وأجوبة-مختصرة.md", "أسئلة-وأجوبة", "سؤال وجواب"),
+    ]
+    for path, target_stem, kind in fajr_sources:
+        if not path.exists():
+            continue
+        raw = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+        heads = list(re.finditer(r"^##\s+(.+)$", raw, re.MULTILINE))
+        for idx, h in enumerate(heads):
+            sec = raw[h.end():(heads[idx + 1].start() if idx + 1 < len(heads) else len(raw))]
+            mm = META_RE.search(sec)
+            if not mm:
+                continue
+            dates = DATE_RE.findall(mm.group(1))
+            dt = "-".join(max(dates)) if dates else ""
+            hd = h.group(1).strip()
+            idm = ATTR_ID_RE.search(hd)
+            anch = idm.group(1) if idm else ""
+            title = ATTR_ID_RE.sub("", hd).strip()
+            quote, excerpt = _extract_reflection_fields(sec)
+            if not excerpt:
+                continue
+            pool.append({
+                "title": title,
+                "quote": quote,
+                "excerpt": excerpt,
+                "url": f"fajr/{target_stem}/#{anch}" if anch else f"fajr/{target_stem}/",
+                "kind": kind,
+                "date": dt,
+            })
+
+    pool.sort(key=lambda x: x["date"], reverse=True)
+    pool = pool[:240]
+    DAILY_POOL_JSON.parent.mkdir(parents=True, exist_ok=True)
+    new_json = json.dumps(pool, ensure_ascii=False, separators=(",", ":"))
+    old_json = DAILY_POOL_JSON.read_text(encoding="utf-8") if DAILY_POOL_JSON.exists() else ""
+    if old_json != new_json:
+        DAILY_POOL_JSON.write_text(new_json, encoding="utf-8")
+    return pool
+
+
+def build_daily_reflection_card(pool: list[dict]) -> str:
+    sample = pool[0] if pool else {
+        "title": "تدبر القرآن — مشروع فجر",
+        "quote": "",
+        "excerpt": "تصفح تدبرات الآيات وفوائد حلقة الفجر الموثّقة بأمهات كتب التفسير.",
+        "url": "verses/",
+        "kind": "تدبر يومي",
+        "date": "",
+    }
+    esc = html.escape
+    quote_html = f'\n  <blockquote class="daily-reflection-quote">{esc(sample["quote"])}</blockquote>' if sample.get("quote") else ""
+    return "\n".join([
+        '<div class="daily-reflection-card" id="daily-reflection-card">',
+        '  <div class="daily-reflection-head">',
+        '    <span class="daily-reflection-badge">🌟 تدبّر اليوم (من أرشيف الختمات)</span>',
+        f'    <span class="daily-reflection-kind" id="daily-kind">{esc(sample["kind"])}</span>',
+        '    <button type="button" id="daily-shuffle-btn" class="daily-shuffle-btn">↻ وقفة أخرى</button>',
+        '  </div>',
+        f'  <h3 class="daily-reflection-title" id="daily-title"><a href="{esc(sample["url"])}">{esc(sample["title"])}</a></h3>{quote_html}',
+        f'  <p class="daily-reflection-excerpt" id="daily-excerpt">{esc(sample["excerpt"])}</p>',
+        '  <div class="daily-reflection-foot">',
+        f'    <a id="daily-link" class="daily-reflection-link" href="{esc(sample["url"])}">← قراءة الوقفة كاملة</a>',
+        '  </div>',
+        '</div>',
+    ])
+
+
 def main() -> None:
     stats = scan_verses()
     khatmas = parse_registry(KHATMAS_REG)
+    pool = build_daily_pool()
     orig = HOME_MD.read_text(encoding="utf-8")
 
     updated = orig
     updated = replace_block(updated, "home-quick-khatma", build_quick_khatma(khatmas))
     updated = replace_block(updated, "home-surah-picker", build_surah_picker(stats, khatmas))
+    updated = replace_block(updated, "home-daily-reflection", build_daily_reflection_card(pool))
     updated = replace_block(updated, "home-recent-surahs", build_recent_surahs(stats))
     updated = replace_block(updated, "home-khatmas-list", build_khatmas_list(khatmas))
 
@@ -203,7 +357,7 @@ def main() -> None:
     total_ayahs = sum(s["ayah_count"] for s in stats)
     if updated != orig:
         HOME_MD.write_text(updated, encoding="utf-8")
-        print(f"✓ حُدّث {HOME_MD.name} — {pop_count} سورة متدارسة، {total_ayahs} موضع تدبر.")
+        print(f"✓ حُدّث {HOME_MD.name} — {pop_count} سورة متدارسة، {total_ayahs} موضع تدبر، {len(pool)} وقفة في daily-pool.json.")
     else:
         print(f"✓ {HOME_MD.name} محدّث بالفعل ({pop_count} سورة متدارسة، {total_ayahs} موضع تدبر).")
 

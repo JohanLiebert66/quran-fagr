@@ -805,4 +805,374 @@ body.reading-mode .md-typeset blockquote { font-size: calc(1.45rem * var(--qf-fo
 }
 .dua-bank ol > li {
   margin-bottom: 0.9em;
+  cursor: pointer;
+  padding: 0.35em 0.55em;
+  border-radius: 10px;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+.dua-bank ol > li.is-recited {
+  opacity: 0.52;
+  background: rgba(0, 150, 136, 0.05);
+}
+.dua-bank ol > li.is-recited blockquote {
+  border-right-color: #2e7d32;
+}
+
+.dua-recite-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0.8em 1em;
+  margin-bottom: 1.1em;
+  border-radius: 12px;
+  background: rgba(0, 150, 136, 0.06);
+  border: 1px solid rgba(0, 150, 136, 0.25);
+}
+.dua-recite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dua-focus-btn,
+.dua-reset-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--md-primary-fg-color);
+  background: var(--md-default-bg-color);
+  color: var(--md-primary-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dua-focus-btn.is-on {
+  background: var(--md-primary-fg-color);
+  color: #fff;
+}
+.dua-recite-counter {
+  margin-inline-start: auto;
+  font-family: "Cairo", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color--light);
+}
+.dua-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(0, 150, 136, 0.16);
+  overflow: hidden;
+}
+.dua-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--md-primary-fg-color);
+  transition: width 0.25s ease;
+}
+
+/* وضع تلاوة الدعاء المركّز */
+body.qf-dua-focus .md-header,
+body.qf-dua-focus .md-tabs,
+body.qf-dua-focus .md-sidebar,
+body.qf-dua-focus .md-footer,
+body.qf-dua-focus .reading-controls {
+  display: none !important;
+}
+body.qf-dua-focus .md-content {
+  max-width: 780px;
+  margin-inline: auto;
+}
+body.qf-dua-focus .dua-bank blockquote {
+  font-size: calc(1.42rem * var(--qf-font-scale, 1));
+  line-height: 2.25;
+}
+.qf-dua-exit-pill {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--md-primary-fg-color);
+  background: var(--md-default-bg-color);
+  color: var(--md-primary-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+
+/* ---------- إخفاء فهرس البحث المطبّع عن العرض ---------- */
+.qf-norm-idx {
+  display: none !important;
+}
+
+/* ---------- فلترة نتائج البحث العالمي ---------- */
+.qf-search-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--md-default-bg-color);
+}
+.qf-search-filter-bar[hidden] {
+  display: none !important;
+}
+.qf-search-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: transparent;
+  color: var(--md-default-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qf-search-pill.is-active {
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+  color: #fff;
+}
+.qf-search-filter-status {
+  margin-inline-start: auto;
+  font-size: 0.74rem;
+  color: var(--md-default-fg-color--light);
+}
+.qf-search-ai-item[hidden] {
+  display: none !important;
+}
+.qf-ai-search-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  vertical-align: middle;
+}
+[data-md-color-scheme="slate"] .qf-ai-search-badge {
+  color: #fcd34d;
+}
+
+/* ---------- المفضلة الشخصية (🔖 محفوظاتي) ---------- */
+.qf-bookmark-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  margin-inline-end: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-family: "Cairo", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qf-bookmark-header-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.qf-bookmark-header-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 0.72rem;
+}
+@media (max-width: 767px) {
+  .qf-bookmark-header-label {
+    display: none;
+  }
+}
+.qf-bookmark-btn {
+  margin-inline-start: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.qf-bookmark-btn.is-saved {
+  border-color: var(--md-primary-fg-color);
+  background: rgba(0, 150, 136, 0.12);
+  color: var(--md-primary-fg-color);
+}
+
+.qf-bookmarks-modal[hidden] {
+  display: none !important;
+}
+.qf-bookmarks-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.qf-bookmarks-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+.qf-bookmarks-dialog {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 1.1em 1.25em;
+  border-radius: 14px;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+}
+.qf-bookmarks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.qf-bookmarks-head h3 {
+  margin: 0;
+  font-family: "Cairo", sans-serif;
+  font-size: 1.08rem;
+}
+.qf-bookmarks-actions {
+  display: flex;
+  gap: 6px;
+}
+.qf-bm-clear,
+.qf-bm-close {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: transparent;
+  color: var(--md-default-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.qf-bookmarks-hint,
+.qf-bookmarks-empty {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--md-default-fg-color--light);
+}
+.qf-bookmarks-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qf-bm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+}
+.qf-bm-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  color: inherit;
+}
+.qf-bm-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--md-primary-fg-color);
+}
+.qf-bm-meta {
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+}
+.qf-bm-del {
+  border: none;
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 0.9rem;
+}
+
+/* ---------- بطاقة تدبّر اليوم على الصفحة الرئيسية ---------- */
+.daily-reflection-card {
+  margin: 1.1em 0;
+  padding: 1em 1.25em;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(0, 150, 136, 0.08), rgba(212, 175, 55, 0.07));
+  border: 1px solid rgba(0, 150, 136, 0.28);
+}
+.daily-reflection-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0.55em;
+}
+.daily-reflection-badge {
+  font-family: "Cairo", sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--md-primary-fg-color);
+}
+.daily-reflection-kind {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(0, 150, 136, 0.14);
+  color: var(--md-primary-fg-color);
+}
+.daily-shuffle-btn {
+  margin-inline-start: auto;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--md-primary-fg-color);
+  background: var(--md-default-bg-color);
+  color: var(--md-primary-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.daily-reflection-title {
+  margin: 0.2em 0 0.4em !important;
+  font-size: 1.12rem !important;
+}
+.daily-reflection-quote {
+  margin: 0.45em 0 !important;
+  font-size: 1.06rem;
+}
+.daily-reflection-excerpt {
+  margin: 0.35em 0 0.5em;
+  font-size: 0.95rem;
+}
+.daily-reflection-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+.daily-reflection-link {
+  font-family: "Cairo", sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
 }

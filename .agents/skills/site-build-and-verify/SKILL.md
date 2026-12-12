@@ -18,7 +18,8 @@ python scripts/rebuild.py --hadith --build
 ## التسلسل التفصيلي للبناء والفحص (الذي ينفّذه `rebuild.py` بالترتيب)
 
 ```powershell
-# 1. ربط مشاركات الفجر داخل صفحات الآيات وتحديث فهارس الفروع الموضوعية
+# 1. توحيد سجل الجلسات والمختصر، وربط الفجر بالآيات، وتحديث الفروع الموضوعية
+python scripts/build_qa_digest.py
 python scripts/link_fajr_to_verses.py
 python scripts/build_benefit_hubs.py
 

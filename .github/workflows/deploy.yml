@@ -40,11 +40,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r scripts/requirements.txt
 
-      - name: Validate note metadata
-        run: python scripts/validate_notes.py
+      - name: Validate note metadata (pre-build)
+        run: python scripts/validate_notes.py --strict
 
       - name: Refresh derived pages
         run: |
+          python scripts/build_qa_digest.py
           python scripts/link_fajr_to_verses.py
           python scripts/build_benefit_hubs.py
           python scripts/aggregate.py
@@ -56,10 +57,13 @@ jobs:
           python scripts/build_ayah_compare.py
           python scripts/build_home.py
 
+      - name: Validate note metadata (post-refresh strict)
+        run: python scripts/validate_notes.py --strict
+
       - name: Configure git identity
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Build and deploy to gh-pages
-        run: python -m mkdocs gh-deploy --force --no-history --remote-name origin
+        run: python -m mkdocs gh-deploy --strict --force --no-history --remote-name origin

@@ -29,7 +29,10 @@ from benefit_taxonomy import BENEFIT_BRANCHES
 PROJECT = ROOT.parent
 FAJR_DIR = PROJECT / "surahs" / "fajr"
 
-HUB_RE = re.compile(r"\n*<!-- benefit-hub-start -->.*?<!-- benefit-hub-end -->\n*", re.DOTALL)
+HUB_RE = re.compile(
+    r"\n*<!-- benefit-hub-start -->.*?<!-- benefit-hub-end -->(?:\s*\r?\n---[ \t]*)*\n*",
+    re.DOTALL,
+)
 HEAD_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
 META_RE = re.compile(r"^\s*\*\s*\d{4}-\d{2}-\d{2}\b(.*)\*\s*$", re.MULTILINE)
@@ -136,7 +139,7 @@ def update_benefit_file(stem: str) -> tuple[int, int]:
         offset += len(ln)
 
     if insert_pos is not None:
-        prefix = body[:insert_pos].rstrip()
+        prefix = re.sub(r"(?:\s*\r?\n---[ \t]*){2,}", "\n\n---", body[:insert_pos].rstrip())
         suffix = body[insert_pos:]
         new_text = prefix + "\n\n" + hub_block + "\n\n---\n\n" + suffix
     else:

@@ -20,10 +20,12 @@ note_types.py — MkDocs hook لتنسيق الملاحظات وقت البنا�
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import unquote
 
 # (مُطابِق جزئي في المسار) -> (نص الشارة، صنف اللون)
 RULES: list[tuple[str, tuple[str, str]]] = [
@@ -60,11 +62,13 @@ _tag_anchor = None          # دالة مُعرِّف قسم الوسم من tag
 _POPULATED_VERSES: list[tuple[int, str, str]] = []  # [(surah_num, filename, label), ...]
 _POPULATED_BY_NAME: dict[str, int] = {}
 _VERSE_ANCHORS: dict[str, list[tuple[int, int, str]]] = {}  # stem -> [(a1, a2, anchor), ...]
+_DUA_PAGES: list[tuple[str, str]] = []  # [(filename, title), ...]
+_DUA_BY_NAME: dict[str, int] = {}
 
 
 def on_config(config):
     """يحمّل سجل الختمات وقائمة السور المتدارسة ومراسي الآيات مرّة واحدة عند بدء البناء."""
-    global _KHATMAS, _khatma_for, _tag_anchor, _POPULATED_VERSES, _POPULATED_BY_NAME, _VERSE_ANCHORS
+    global _KHATMAS, _khatma_for, _tag_anchor, _POPULATED_VERSES, _POPULATED_BY_NAME, _VERSE_ANCHORS, _DUA_PAGES, _DUA_BY_NAME
     scripts_dir = Path(__file__).resolve().parent.parent
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
@@ -109,6 +113,18 @@ def on_config(config):
     _POPULATED_VERSES = pop
     _POPULATED_BY_NAME = {fname: idx for idx, (_, fname, _) in enumerate(pop)}
     _VERSE_ANCHORS = anchors_map
+
+    duas: list[tuple[str, str]] = []
+    duas_dir = docs_dir / "fajr" / "أدعية"
+    if duas_dir.exists():
+        for f in sorted(duas_dir.glob("[0-9][0-9]-*.md")):
+            first_h1 = next(
+                (ln[2:].strip() for ln in f.read_text(encoding="utf-8").splitlines() if ln.startswith("# ")),
+                f.stem,
+            )
+            duas.append((f.name, first_h1))
+    _DUA_PAGES = duas
+    _DUA_BY_NAME = {fname: idx for idx, (fname, _) in enumerate(duas)}
     return config
 
 
@@ -217,6 +233,27 @@ def _build_surah_pager(filename: str) -> str | None:
     return f'\n---\n\n<div class="surah-pager" markdown="1">\n{prev_link}\n{next_link}\n</div>'
 
 
+def _build_dua_pager(filename: str) -> str | None:
+    idx = _DUA_BY_NAME.get(filename)
+    if idx is None or not _DUA_PAGES:
+        return None
+    prev_link = '<span class="surah-pager-prev" markdown="1">[🏠 فهرس بنك الأدعية](index.md)</span>'
+    next_link = '<span class="surah-pager-next" markdown="1">[🏠 فهرس بنك الأدعية](index.md)</span>'
+    if idx > 0:
+        p_file, p_title = _DUA_PAGES[idx - 1]
+        prev_link = f'<span class="surah-pager-prev" markdown="1">[→ الباقة السابقة: {p_title}]({p_file})</span>'
+    if idx + 1 < len(_DUA_PAGES):
+        n_file, n_title = _DUA_PAGES[idx + 1]
+        next_link = f'<span class="surah-pager-next" markdown="1">[الباقة التالية: {n_title} ←]({n_file})</span>'
+    return (
+        f'\n---\n\n<div class="surah-pager dua-pager" markdown="1">\n'
+        f"{prev_link}\n"
+        f'<span class="dua-pager-home" markdown="1">[🤲 فهرس الباقات](index.md)</span>\n'
+        f"{next_link}\n"
+        f"</div>"
+    )
+
+
 def _build_empty_notice(filename: str) -> str:
     edit_url = f"https://github.com/JohanLiebert66/quran-fagr/edit/main/surahs/verses/{filename}"
     return (
@@ -309,7 +346,12 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
         lines[i] = f'{m.group(1)}{chip}{"".join(badges)}{_resolve_verse_links(_linkify_tags(body))}'
 
     if not is_verses:
-        return "\n".join(lines)
+        result = "\n".join(lines)
+        if norm_path.startswith("fajr/أدعية/") and filename in _DUA_BY_NAME:
+            dua_pager = _build_dua_pager(filename)
+            if dua_pager:
+                result += dua_pager
+        return result
 
     h2_idx = [i for i in range(n) if h2[i]]
     if not h2_idx:
@@ -354,3 +396,71 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
         if pager:
             out.append(pager)
     return "\n".join(out)
+
+
+_AR_DIAC_RE = re.compile(r"[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_AR_TOKEN_RE = re.compile(r"[\u0600-\u06FF0-9٠-٩]{2,}")
+_AR_NORM_TRANS = str.maketrans({
+    "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
+    "ة": "ه", "ى": "ي",
+    "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+    "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+})
+
+
+def _norm_variants_for_doc(title: str, text: str) -> str:
+    plain = _HTML_TAG_RE.sub(" ", f"{title} {text}")
+    raw_tokens = set(_AR_TOKEN_RE.findall(plain))
+    variants: list[str] = []
+    seen = set(raw_tokens)
+    for tok in raw_tokens:
+        v1 = _AR_DIAC_RE.sub("", tok)
+        v2 = v1.translate(_AR_NORM_TRANS)
+        for cand in (v1, v2):
+            if cand and len(cand) >= 2 and cand not in seen:
+                seen.add(cand)
+                variants.append(cand)
+    return " ".join(variants)
+
+
+def _doc_boost(location: str) -> float:
+    loc = unquote(location or "")
+    if loc.startswith(("quran/", "quran2/")):
+        return 0.25
+    if loc.startswith("fajr/"):
+        if "أسئلة-وأجوبة-مختصرة" in loc:
+            return 1.5
+        return 5.0
+    if loc.startswith("verses/"):
+        return 5.0
+    if loc.startswith("khatmas/"):
+        return 2.0
+    return 2.0
+
+
+def on_post_build(config) -> None:
+    """تطبيع فهرس البحث العربي وتقديم نتائج الحلقة على صفحات الذكاء الاصطناعي."""
+    idx_path = Path(config["site_dir"]) / "search" / "search_index.json"
+    if not idx_path.exists():
+        return
+    try:
+        data = json.loads(idx_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+
+    docs = data.get("docs")
+    if not isinstance(docs, list):
+        return
+
+    for doc in docs:
+        loc = doc.get("location", "")
+        doc["boost"] = _doc_boost(loc)
+        variants = _norm_variants_for_doc(doc.get("title", ""), doc.get("text", ""))
+        if variants:
+            doc["text"] = f'{doc.get("text", "")} <span class="qf-norm-idx" hidden>{variants}</span>'
+
+    idx_path.write_text(
+        json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )

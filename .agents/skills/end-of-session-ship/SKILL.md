@@ -13,9 +13,10 @@ description: "مسار عمل ختام جلسة التدبر (Batch Processing &
 
 ### 1. الفرز والتحقق العلمي المحلي (Offline First)
 - فرز حصيلة الجلسة حسب مصفوفة التصنيف في [`AGENTS.md`](../../../AGENTS.md) وتطبيق قاعدة الدمج/الفصل (دمج الاستيضاحات الفرعية للمسألة الواحدة؛ فصل القضايا المستقلة).
-- استخراج نص كل آية حرفياً بالرسم العثماني من `obsidian-templates/data/quran-uthmani.json`.
-- التحقق من نصوص التفاسير والأحاديث محلياً قبل الصياغة:
+- استخراج كل نص آية حرفياً بالرسم العثماني من `obsidian-templates/data/quran-uthmani.json`.
+- التحقق من نصوص التفاسير والأحاديث وما سبق مدارسته في الحلقة محلياً قبل الصياغة:
   ```powershell
+  python scripts/search_local.py --surah <surah> --ayah <ayah>
   python scripts/tafsir_local.py <surah> <ayah> -b saadi
   python scripts/tafsir_local.py <surah> <ayah> -b tabari
   python scripts/tafsir_local.py <surah> <ayah> -b wasit
@@ -28,18 +29,19 @@ description: "مسار عمل ختام جلسة التدبر (Batch Processing &
   - افحص وجود الآية مسبقاً: إن وُجدت طبّق **«الإثراء دون التبديل»** (أضف التاريخ الجديد لسطر الميتاداتا وأثْرِ الشرح دون حذف القديم).
   - إن كانت آية جديدة: أدرجها في **موضعها العددي التصاعدي الصارم** بين آيات السورة مع مرساة صريحة `## آية N {: #N }`.
 - **`surahs/fajr/أسئلة-وأجوبة.md` والفروع الموضوعية (`فوائد-لغوية.md`، `فوائد-بلاغية.md`، `فوائد-فقهية.md`، `تجويد.md`):**
-  - أضف الملاحظات الكاملة غير المختصرة في **أعلى الملف** (الأحدث أولاً) مع مرساة صريحة `{: #slug }`.
+  - أضف الملاحظات الكاملة غير المختصرة في **أعلى الملف** (الأحدث أولاً) مع مرساة صريحة `{: #slug }` ووسم `#فرع-...` الإلزامي لملفات الفوائد. (اختيارياً في `أسئلة-وأجوبة.md`: يمكنك وضع `<!-- summary: خلاصة موجزة... -->` لتخصيص بطاقة المختصر والسجل).
 - **`surahs/fajr/قواعد-وتنبيهات-عامة.md`:**
   - إن تطرقت الجلسة لقاعدة منهجية أو ضابط تفسيري كلي، وثّقه هنا بالتوازي مع رابط للآية.
-- **`surahs/fajr/سجل-الأسئلة.md`:**
-  - أضف كتلة الجلسة في أعلى الملف بعنوان `## جلسة: YYYY-MM-DD — [السور] (الختمة ...) {: #جلسة-YYYY-MM-DD }` مع تلخيص منظم وروابط مباشرة إلى `../verses/NNN-اسم.md#آية`.
+- **`surahs/fajr/سجل-الأسئلة.md` و`surahs/fajr/أسئلة-وأجوبة-مختصرة.md`:**
+  - يتولّد الملفان **تلقائياً** عبر `scripts/build_qa_digest.py` من `أسئلة-وأجوبة.md` دون حاجة لتحريرهما يدوياً!
 
 ### 3. إعادة بناء الفهارس والفحص الصارم (قبل أي Commit)
 نفّذ الأمر الموحّد التالي في PowerShell 5.1:
 ```powershell
 python scripts/rebuild.py --hadith --build
 ```
-- يشغّل الأمر بالترتيب: `link_fajr_to_verses.py` ← `build_benefit_hubs.py` ← `build_khatmas.py` ← `build_surah_index.py` ← `build_whatsnew.py` ← `build_tags_index.py` ← `build_tags_doc.py` ← `build_ayah_compare.py` ← `build_home.py` ← `validate_notes.py --strict` ← `validate_hadith.py --check-notes` ← `python -m mkdocs build --strict`.
+- يشغّل الأمر بالترتيب: `build_qa_digest.py` ← `link_fajr_to_verses.py` ← `build_benefit_hubs.py` ← `build_khatmas.py` ← `build_surah_index.py` ← `build_whatsnew.py` ← `build_tags_index.py` ← `build_tags_doc.py` ← `build_ayah_compare.py` ← `build_home.py` ← `validate_notes.py --strict` ← `validate_hadith.py --check-notes` ← `python -m mkdocs build --strict`.
+- (اختيارياً بعد الحفظ: حدّث فهرس البحث المحلي بـ `python scripts/search_local.py --rebuild`).
 - **شرط النجاح:** خروج الأمر برمز `0` دون أي أخطاء أو تحذيرات.
 
 ### 4. تحديث الوثائق المستمرة (عند تغير الإحصائيات)

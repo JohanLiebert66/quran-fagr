@@ -81,16 +81,23 @@ def parse_session_log(target_date: str) -> tuple[str | None, list[dict]]:
                 title = ATTR_ID_RE.sub("", h3.group(1)).strip()
                 sub_end = h3s[j + 1].start() if j + 1 < len(h3s) else len(sec)
                 sub = sec[h3.end():sub_end]
-                link_m = re.search(r"\(\.\./verses/([^)#\s]+\.md)#([^)]+)\)", sub)
+                link_m = re.search(r"\(\.\./verses/([^)#\s]+\.md)(?:#([^)]+))?\)", sub)
+                qa_m = re.search(r"\(أسئلة-وأجوبة\.md#([^)]+)\)", sub)
                 bullets = [
                     re.sub(r"^\*\s+", "", ln.strip())
                     for ln in sub.splitlines()
-                    if ln.strip().startswith("* ") and "قراءة التفصيل" not in ln and "verses/" not in ln
+                    if ln.strip().startswith("* ")
+                    and "قراءة التفصيل" not in ln
+                    and "الشرح المفصل" not in ln
+                    and "verses/" not in ln
                 ]
                 url = ""
                 if link_m:
                     stem = link_m.group(1)[:-3]
-                    url = f"{BASE_URL}/verses/{stem}/#{link_m.group(2)}"
+                    frag = f"#{link_m.group(2)}" if link_m.group(2) else ""
+                    url = f"{BASE_URL}/verses/{stem}/{frag}"
+                elif qa_m:
+                    url = f"{BASE_URL}/fajr/أسئلة-وأجوبة/#{qa_m.group(1)}"
                 items.append({"title": title, "bullets": bullets[:2], "url": url})
             return header_desc, items
 
@@ -172,7 +179,10 @@ def format_detailed(dt_str: str, weekday: str, surah_title: str, items: list[dic
         lines.append(f"{emoji_num(idx)} *{it['title']}*")
         for b in it.get("bullets", []):
             clean_b = re.sub(r"\*\*", "*", b)
-            lines.append(f"• {clean_b[:140]}")
+            if len(clean_b) > 220:
+                sp = clean_b[:220].rfind(" ")
+                clean_b = (clean_b[:sp] if sp > 120 else clean_b[:220]).rstrip("،؛. ") + "…"
+            lines.append(f"• {clean_b}")
         if it.get("url"):
             lines.append(f"🔗 {it['url']}")
         lines.append("")

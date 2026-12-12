@@ -6,6 +6,8 @@ logs/
 scripts/data/
 data/tafsir/
 data/hadith/
+data/local_search.db
+data/local_search.db-*
 .obsidian/
 __pycache__/
 *.pyc

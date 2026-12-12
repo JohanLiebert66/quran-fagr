@@ -154,6 +154,22 @@
 </div>
 <!-- home-surah-picker-end -->
 
+<!-- home-daily-reflection-start -->
+<div class="daily-reflection-card" id="daily-reflection-card">
+  <div class="daily-reflection-head">
+    <span class="daily-reflection-badge">🌟 تدبّر اليوم (من أرشيف الختمات)</span>
+    <span class="daily-reflection-kind" id="daily-kind">تدبر آية</span>
+    <button type="button" id="daily-shuffle-btn" class="daily-shuffle-btn">↻ وقفة أخرى</button>
+  </div>
+  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/037-الصافات/#175">الصافات — آية 175: الفرق اللغوي والبلاغي بين ﴿وَأَبْصِرْهُمْ﴾ [175] و﴿وَأَبْصِرْ﴾ [179] ومعنى «أنظرهم»</a></h3>
+  <blockquote class="daily-reflection-quote">&quot;وَأَبْصِرْهُمْ فَسَوْفَ يُبْصِرُونَ&quot; · &quot;وَأَبْصِرْ فَسَوْفَ يُبْصِرُونَ&quot; [الصافات: 175، 179]</blockquote>
+  <p class="daily-reflection-excerpt" id="daily-excerpt">1. الفرق بين ذكر المفعول به «هُمْ» وحذفه: ﴿وَأَبْصِرْهُمْ﴾ [آية 175]: ذُكر المفعول به الضمير («هُمْ») لتوجيه النظر إلى ذوات المشركين وأحوالهم ومراقبتهم وهم يستعجلون العذاب استهزاءً: ﴿أَفَبِعَذَابِنَا يَسْتَعْجِلُونَ﴾…</p>
+  <div class="daily-reflection-foot">
+    <a id="daily-link" class="daily-reflection-link" href="verses/037-الصافات/#175">← قراءة الوقفة كاملة</a>
+  </div>
+</div>
+<!-- home-daily-reflection-end -->
+
 ---
 
 ## 🏛️ بوابات الموقع الرئيسية

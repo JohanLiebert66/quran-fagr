@@ -1,9 +1,12 @@
 site_name: تدبر القرآن — مشروع فجر
+site_url: https://johanliebert66.github.io/quran-fagr/
+site_description: بوابة توثيق ومدارسة تدبرات حلقة الفجر اليومية، تجمع بين تدبر الآيات وبنك الأسئلة والأجوبة والفوائد والأدعية المأثورة.
 docs_dir: surahs
 site_dir: site
 
 theme:
   name: material
+  custom_dir: overrides
   language: ar          # يفعّل اتجاه RTL تلقائيًا للعربية
   direction: rtl
   font: false           # نُحمّل خطوطنا العربية من extra.css بدل خطوط Material الافتراضية
@@ -60,11 +63,11 @@ extra_javascript:
   - javascripts/reading-mode.js   # زرّ «وضع القراءة» العائم وتكبير الخط والنسخ وتصفية الصفحات
   - javascripts/surah-nav.js      # فتح جدول محتويات السورة تلقائيًا على الجوال وتسهيل التنقل بين الآيات
   - javascripts/surah-picker.js   # بحث فوري وتصفية السور الـ 114 في الصفحة الرئيسية
+  - javascripts/qf-enhancements.js # PWA وتطبيع البحث ووضع الدعاء والمفضلة وتدبر اليوم
 
 plugins:
   - search:
       lang: ar
-  - tags            # فهرس الوسوم يُدرَج في صفحة tags.md عبر العلامة <!-- material/tags -->
   - awesome-pages   # يبني القائمة الجانبية من بنية المجلدات وملفات .pages
 
 hooks:

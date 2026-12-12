@@ -118,22 +118,29 @@
 
 ### 4.3 WhatsApp Harvest Generator & Single-Source Q&A
 - [x] Added `scripts/whatsapp_harvest.py [YYYY-MM-DD]` to emit both ready-to-copy WhatsApp harvest templates directly from documented notes in `سجل-الأسئلة.md` and `verses/*.md`.
-- [ ] *Optional future enhancement:* Auto-generate `سجل-الأسئلة.md` and `أسئلة-وأجوبة-مختصرة.md` directly from structured blocks inside `verses/` (`scripts/build_qa_digest.py`) if desired.
+- [x] Auto-generated `سجل-الأسئلة.md` and `أسئلة-وأجوبة-مختصرة.md` directly from canonical `أسئلة-وأجوبة.md` + `scripts/qa_summaries.json` (`scripts/build_qa_digest.py`).
 
 ### 4.4 Mobile-Friendly Circle Contribution Form (GitHub Issue Template)
 - [x] Added `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/add-tadabbur.yml`, and `.github/ISSUE_TEMPLATE/report-correction.yml`, linked from `surahs/index.md`.
 
 ---
 
-## Phase 5 — Future Enhancements & Post-Review Additions (Completed / Backlog)
+## Phase 5 — Post-Review UX, AI Disclaimers, Taxonomy & Duas Bank (Completed)
 
-### Completed Enhancements (2026-12-12)
 - [x] **Direct Ayah Anchor Resolution:** `note_types.py` rewrites `[السورة:آية](../verses/NNN-سورة.md)` metadata links to `../verses/NNN-سورة.md#آية` at build time whenever the ayah heading exists.
 - [x] **AI Overview Tabs with Disclaimers:** Restored `quran/` and `quran2/` at the end of `surahs/.pages` with `index.md` notices and automatic per-page AI warning banners.
 - [x] **Collapsible Sidebar, Active TOC & Ayah Controls:** Added desktop sidebar toggle (`.qf-sidebar-toggle`), click-active-item TOC collapse (`.qf-toc-collapsed`), collapsible ayahs, and in-surah quick search (`#surah-ayah-search`).
 - [x] **Benefit Sub-Category Taxonomy:** Added `scripts/benefit_taxonomy.py`, `scripts/build_benefit_hubs.py`, `validate_notes.py` `#فرع-...` enforcement, `add_note.py` auto-suggestion, and interactive `.benefit-branch-bar` filters across `فوائد-لغوية.md`, `فوائد-بلاغية.md`, and `فوائد-فقهية.md`.
 - [x] **Pure-Recitation Duas Bank (`surahs/fajr/أدعية/`):** Created 5 themed collections (max 10 verified Quran/Sunnah duas each, zero filler, Prophetic opening/closing etiquette) + `.agents/skills/duas-bank-manager/SKILL.md`.
 
-### Backlog
-- [ ] **Local Grounded Search / RAG (`Vane` Integration):** Execute or adapt the engineering plan in [docs/plans/vane-search-integration.md](plans/vane-search-integration.md) for local semantic search over `data/tafsir/` and `data/hadith/`.
-- [ ] **Khatma Print / PDF Digest:** Optional export script turning any completed Khatma (`surahs/khatmas/NNN-*.md`) into a formatted Arabic PDF booklet.
+---
+
+## Phase 6 — Search Normalization, Offline PWA, OpenGraph, Duas Focus, Bookmarks & Local FTS5 (Completed 2026-12-12)
+
+- [x] **Global Arabic Search Normalization & AI Separation:** `note_types.py` `on_post_build` boosts Circle notes (`5.0`) above AI tabs (`0.25`) and appends diacritic/hamza-normalized tokens; `qf-enhancements.js` tags AI results and adds a `مشاركات الحلقة فقط` toggle.
+- [x] **Offline PWA + Branded Icons + OpenGraph Previews:** Added `surahs/manifest.webmanifest`, `surahs/sw.js` (pre-caching Duas Bank & shell), `overrides/main.html`, and Pillow-generated icons + `og-card.png`.
+- [x] **Duas Bank Recitation Mode & Auto-Pager:** Added `وضع تلاوة الدعاء` focus view + 10-item progress counter + build-time prev/index/next collection pager.
+- [x] **Personal Bookmarks & «تدبّر اليوم» Card:** Added `localStorage` bookmarks (`🔖 محفوظاتي`) and daily shuffled reflection pool (`surahs/assets/daily-pool.json`, 240 items) on homepage.
+- [x] **Strict CI & Cleanup:** Enabled `--strict` in `.github/workflows/deploy.yml` and `validate.yml`, added `build_qa_digest.py` to CI/pipeline, and removed unused `tags` plugin from `mkdocs.yml`.
+- [x] **Unified Local Search CLI (`scripts/search_local.py`):** SQLite FTS5 index over Circle notes, Uthmani Quran, Sahihayn, and Tafsirs (52,913 records, Circle notes ranked first + `--surah/--ayah` dossier).
+- [x] *Explicitly Skipped by User Preference:* Inline audio recitation links per ayah, visual 30-Juz progress rings, and PDF Khatma booklet export (deferred to keep site simple and lightweight).

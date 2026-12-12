@@ -93,3 +93,14 @@ A chronological record of durable architectural, workflow, and scholarly decisio
   3. Create `surahs/fajr/أدعية/` with 5 pure-recitation collections (max 10 verified Quran/Sunnah duas each, Prophetic opening/closing etiquette) governed by `.agents/skills/duas-bank-manager/SKILL.md`.
   4. Resolve metadata `[Surah:Ayah]` links directly to `#ayah` anchors at build time in `note_types.py`, add collapsible sidebar/active-TOC/ayah controls + in-surah search, and clean Khatma snippet rendering.
 - **Consequences:** Every benefit is formally categorized and validated, readers can pray directly from pure Dua collections or jump directly to any ayah from Q&A pages, and AI-generated overviews remain clearly distinguished from verified study-circle notes.
+
+## ADR-012 — Single-Source Q&A Digest, Normalized Search, Offline PWA, OpenGraph & SQLite FTS5
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Context:** Auditing `أسئلة-وأجوبة-مختصرة.md` and `سجل-الأسئلة.md` showed manual maintenance drift (49 Q&As missing from the brief file, stopped at `2026-12-04`; 4 dates missing from the session log and inconsistent formats breaking `whatsapp_harvest.py`). Additionally, global site search needed Arabic diacritic/hamza normalization and separation between study-circle notes and AI overview tabs, mobile Fajr readers needed offline PWA access (especially for the Duas Bank) + personal bookmarks, WhatsApp links needed OpenGraph previews, and live study sessions needed unified offline lookup across prior Circle notes + Quran + Hadith + Tafsir.
+- **Decision:**
+  1. Promote `surahs/fajr/أسئلة-وأجوبة.md` (with optional `<!-- summary: ... -->` comments and preserved summaries in `scripts/qa_summaries.json`) to the single Q&A source, and auto-generate both `أسئلة-وأجوبة-مختصرة.md` and `سجل-الأسئلة.md` via `scripts/build_qa_digest.py`.
+  2. Normalize `search_index.json` in `note_types.py` `on_post_build` (`boost: 5.0` for Circle notes vs. `0.25` for AI tabs + diacritic/hamza variants) paired with a client-side `مشاركات الحلقة فقط` toggle, keeping site-wide search zero-backend.
+  3. Add zero-backend PWA offline support (`manifest.webmanifest`, `sw.js`), OpenGraph previews (`overrides/main.html`, `assets/og-card.png`), Duas recitation mode + pager, `localStorage` personal bookmarks (`🔖 محفوظاتي`), and the homepage «تدبّر اليوم» daily pool (`assets/daily-pool.json`).
+  4. Tighten CI (`--strict` in `validate.yml` and `deploy.yml`, remove unused `tags` plugin) and provide `scripts/search_local.py` (SQLite FTS5 over Circle notes, Uthmani Quran, Sahihayn, and Tafsirs).
+- **Consequences:** 100% synchronization across all Q&A views and WhatsApp harvest templates, zero-miss Arabic search ranking verified Circle notes first, offline mobile usability, and sub-second unified research during live circles.
