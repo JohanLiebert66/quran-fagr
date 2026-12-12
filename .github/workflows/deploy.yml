@@ -46,6 +46,7 @@ jobs:
       - name: Refresh derived pages
         run: |
           python scripts/link_fajr_to_verses.py
+          python scripts/build_benefit_hubs.py
           python scripts/aggregate.py
           python scripts/build_surah_index.py
           python scripts/build_khatmas.py

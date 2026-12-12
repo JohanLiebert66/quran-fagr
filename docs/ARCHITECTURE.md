@@ -42,6 +42,7 @@ flowchart TD
 | Script | Inputs | Outputs | Notes |
 | :--- | :--- | :--- | :--- |
 | `link_fajr_to_verses.py` | `surahs/fajr/*.md` (excluding `index.md`, `سجل-الأسئلة.md`, `أسئلة-وأجوبة-مختصرة.md`, `أدعية-ختم-القرآن.md`) + `quran-uthmani.json` | Injects `<!-- fajr-links-start/end -->` and `<!-- fajr-general-start/end -->` into `surahs/verses/NNN-*.md` | Idempotent; creates `<!-- auto-verse-stub -->` sections in ascending order if an ayah lacks a verse note |
+| `build_benefit_hubs.py` | `surahs/fajr/{فوائد-لغوية,فوائد-بلاغية,فوائد-فقهية}.md`, `benefit_taxonomy.py` | Injects `<!-- benefit-hub-start/end -->` into the 3 benefit files | Generates interactive `.benefit-branch-bar` filter buttons and collapsible topic-grouped index |
 | `build_khatmas.py` | `surahs/khatmas/index.md`, `surahs/fajr/*.md`, `surahs/verses/*.md` | `surahs/khatmas/NNN-*.md`, `surahs/khatmas/.pages` | Groups by session date (descending) → surah (Mushaf order) → ayah (ascending); supports multi-date notes; excludes condensed/session duplicates; auto-generates `khatmas/.pages` newest-first |
 | `build_surah_index.py` | `surahs/fajr/*.md`, `surahs/verses/*.md` | `surahs/notes-by-surah.md` | Reverse index per surah; accepts both `../verses/` and `../quran/` links; deduplicates and excludes condensed/session duplicates |
 | `build_whatsnew.py` | `surahs/fajr/*.md`, `surahs/verses/*.md` | `surahs/whats-new.md` | Latest 25 `##` entries sorted by max metadata date; prefixes `verses/` entries with surah name |
@@ -55,13 +56,14 @@ flowchart TD
 ### B. Validation & Shared Registries
 | Script | Responsibility | Key Dependencies |
 | :--- | :--- | :--- |
-| `validate_notes.py` | CI gate: validates dates (`YYYY-MM-DD`), relative links, surah ref consistency, ascending ayah order in `verses/`, ayah range (`AYAH_COUNTS`), and tag typos | `surahs.py`, `tag_vocabulary.py` (stdlib only for fast PR checks) |
+| `validate_notes.py` | CI gate: validates dates (`YYYY-MM-DD`), relative links, surah ref consistency, ascending ayah order in `verses/`, ayah range (`AYAH_COUNTS`), tag typos, and `#فرع-...` taxonomy coverage on benefit files | `surahs.py`, `tag_vocabulary.py`, `benefit_taxonomy.py` (stdlib only for fast PR checks) |
 | `validate_hadith.py` | Audits hadith quotes in text, single files, or across `surahs/fajr/` and `surahs/verses/` against local Sahihayn JSONs | `hadith_local.py` |
 | `validate_quran.py` | Warning-only checker comparing `> "..."` Quran quotes in `surahs/` against `scripts/data/quran.json` | `scripts/data/quran.json` (auto-fetched from alquran.cloud if absent) |
 | `khatmas_registry.py` | Shared parser (`parse_registry`, `khatma_for`) reading `surahs/khatmas/index.md` | Used by `build_khatmas.py`, `build_ayah_compare.py`, and `note_types.py` |
+| `benefit_taxonomy.py` | Single source of truth for `#فرع-...` topic sub-categories on linguistic, rhetorical, and fiqh benefits + `suggest_branch()` | Used by `validate_notes.py`, `build_benefit_hubs.py`, `tag_vocabulary.py`, `add_note.py` |
 | `tag_vocabulary.py` | Single source of truth for `VOCABULARY`, `APPROVED`, and `tag_anchor()` | Used by `validate_notes.py`, `build_tags_doc.py`, `build_tags_index.py`, `note_types.py` |
 | `surahs.py` | Canonical list/map (`SURAHS`, `BY_NUMBER`) of all 114 surahs | Used across validators, builders, and `note.py` |
-| `hooks/note_types.py` | MkDocs `on_config` + `on_page_markdown` hook | Injects type chips (`سؤال`/`تأمل`/`قاعدة`/`دعاء`…), multi-Khatma badges, `.tl-note` wrappers, `.ayah-jump-bar`, `.surah-pager` across populated surahs, and `.empty-surah-notice` |
+| `hooks/note_types.py` | MkDocs `on_config` + `on_page_markdown` hook | Injects type chips, multi-Khatma badges, direct `#ayah` link resolution, `.tl-note` wrappers, `.ayah-jump-bar` + search/collapse toolbar, `.surah-pager`, `.empty-surah-notice`, and AI-generated banners on `quran/` & `quran2/` |
 
 ### C. Offline Scholarly Lookup & Data Downloaders
 | Script | Purpose | Data Source |
@@ -96,12 +98,12 @@ flowchart TD
   - Plugins: `search` (`lang: ar`), `tags`, `awesome-pages`.
   - Hook: `scripts/hooks/note_types.py`.
 - **Navigation Control (`.pages`):**
-  - `surahs/.pages` explicitly lists the visible top-level tabs (`index.md`, `verses`, `fajr`, `khatmas`, `whats-new.md`, `notes-by-surah.md`, `الوسوم` group containing `الملاحظات-حسب-الوسم.md`, `معجم-الوسوم.md`, `مقارنة-التدبر.md`, and `المنهج-والمصادر.md`). Hidden legacy tabs (`quran/`, `quran2/`) are omitted.
-  - `surahs/fajr/.pages` orders Fajr subpages; `surahs/khatmas/.pages` is auto-generated newest-first by `build_khatmas.py`; `surahs/verses/.pages` uses `order: asc`.
+  - `surahs/.pages` explicitly lists the visible top-level tabs (`index.md`, `verses`, `fajr`, `khatmas`, `whats-new.md`, `notes-by-surah.md`, `الوسوم` group, `المنهج-والمصادر.md`, followed at the end by `تدبر السور (ذكاء اصطناعي): quran` and `تدبر السور ٢ (ذكاء اصطناعي): quran2`).
+  - `surahs/fajr/.pages` orders Fajr subpages including `أدعية` (with `surahs/fajr/أدعية/.pages` ordering the 5 pure-recitation collections); `surahs/khatmas/.pages` is auto-generated newest-first by `build_khatmas.py`; `surahs/verses/.pages`, `quran/.pages`, and `quran2/.pages` use `order: asc`.
 - **Custom CSS & JS:**
-  - `surahs/stylesheets/extra.css`: Arabic typography (`--qf-font-scale`), blockquote styling, `.note-type` chips, `.tl-note` timeline rail, `.reading-controls`, `.ayah-jump-bar`, `.surah-pager`, `.empty-surah-notice`, `.qf-share-btn`, `.page-filter-bar`, `.surah-picker-box`, `.surah-grid` / `.surah-chip`.
-  - `surahs/javascripts/reading-mode.js`: Floating `📖` toggle + `أ+`/`أ-` font scale (`localStorage`), one-tap `نسخ الرابط` buttons on note headings, and normalized Arabic in-page filter + collapse toolbar on long `/fajr/` pages.
-  - `surahs/javascripts/surah-nav.js`: Auto-expands mobile TOC inside drawers, scrolls active surah into view on back navigation, and closes mobile drawer after clicking a verse link (`dataset.qfBound` guarded).
+  - `surahs/stylesheets/extra.css`: Arabic typography (`--qf-font-scale`), `.dua-bank`, `.benefit-branch-bar`, `.khatma-snippet`, `.qf-sidebar-toggle`, `.qf-toc-collapsed`, `.ayah-jump-bar`, `.tl-note.qf-ayah-collapsed`, and `.surah-chip[hidden]`.
+  - `surahs/javascripts/reading-mode.js`: Floating `📖` + `أ+`/`أ-`, one-tap `نسخ الرابط`, in-page filter/collapse on long `/fajr/` pages, `.benefit-branch-btn` topic filtering, and collapsible ayahs + in-surah quick search (`setupVersePageControls`).
+  - `surahs/javascripts/surah-nav.js`: Mobile TOC auto-expand, desktop click-active-item TOC collapse (`.qf-toc-collapsed`), desktop sidebar hide/show button (`.qf-sidebar-toggle`), and active-surah scroll-into-view.
   - `surahs/javascripts/surah-picker.js`: Normalized Arabic live search and `السور المتدارسة` vs. `كل السور` filter toggle on the homepage.
 
 ---

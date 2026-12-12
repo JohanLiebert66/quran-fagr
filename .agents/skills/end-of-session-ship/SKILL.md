@@ -39,7 +39,7 @@ description: "مسار عمل ختام جلسة التدبر (Batch Processing &
 ```powershell
 python scripts/rebuild.py --hadith --build
 ```
-- يشغّل الأمر بالترتيب: `link_fajr_to_verses.py` ← `build_khatmas.py` ← `build_surah_index.py` ← `build_whatsnew.py` ← `build_tags_index.py` ← `build_tags_doc.py` ← `build_ayah_compare.py` ← `build_home.py` ← `validate_notes.py --strict` ← `validate_hadith.py --check-notes` ← `python -m mkdocs build --strict`.
+- يشغّل الأمر بالترتيب: `link_fajr_to_verses.py` ← `build_benefit_hubs.py` ← `build_khatmas.py` ← `build_surah_index.py` ← `build_whatsnew.py` ← `build_tags_index.py` ← `build_tags_doc.py` ← `build_ayah_compare.py` ← `build_home.py` ← `validate_notes.py --strict` ← `validate_hadith.py --check-notes` ← `python -m mkdocs build --strict`.
 - **شرط النجاح:** خروج الأمر برمز `0` دون أي أخطاء أو تحذيرات.
 
 ### 4. تحديث الوثائق المستمرة (عند تغير الإحصائيات)

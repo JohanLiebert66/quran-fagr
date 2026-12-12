@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from surahs import BY_NUMBER
 from tag_vocabulary import APPROVED
+from benefit_taxonomy import BENEFIT_BRANCHES, BRANCH_TO_FILE
 
 PROJECT = ROOT.parent
 SURAHS_DIR = PROJECT / "surahs"
@@ -176,7 +177,8 @@ def scan_file(note_file: Path, errors: list, warnings: list) -> int:
             warnings.append(f"{rel}:{lineno}  وسم القالب «#وسم» لم يُستبدل")
 
         # 2b) وسوم تشبه معتمدًا (متغيّر هجاء أو خطأ مرجَّح) — الجديدة تُقبل بصمت
-        for tag in TAG_RE.findall(rest):
+        tags_in_line = TAG_RE.findall(rest)
+        for tag in tags_in_line:
             if tag in APPROVED or tag.startswith("وسم"):
                 continue
             nt = _norm_tag(tag)
@@ -190,6 +192,22 @@ def scan_file(note_file: Path, errors: list, warnings: list) -> int:
                 warnings.append(
                     f"{rel}:{lineno}  وسم غير معتمد «#{tag}» — هل تقصد «#{NORM_APPROVED[near[0]]}»؟"
                 )
+
+        # 2c) تقييم التصنيف الفرعي لملفات الفوائد (لغوية / بلاغية / فقهية)
+        if note_file.parent.name == "fajr" and note_file.stem in BENEFIT_BRANCHES:
+            allowed_branches = BENEFIT_BRANCHES[note_file.stem]
+            branch_tags = [t for t in tags_in_line if t in BRANCH_TO_FILE]
+            if not branch_tags:
+                opts = "، ".join(f"#{b}" for b in allowed_branches)
+                warnings.append(
+                    f"{rel}:{lineno}  فائدة بلا وسم فرع موضوعي — أضف أحد: {opts}"
+                )
+            else:
+                for bt in branch_tags:
+                    if BRANCH_TO_FILE[bt] != note_file.stem:
+                        warnings.append(
+                            f"{rel}:{lineno}  وسم الفرع «#{bt}» يتبع «{BRANCH_TO_FILE[bt]}» لا «{note_file.stem}»"
+                        )
 
         # 3) الروابط
         for link_text, target in LINK_RE.findall(rest):

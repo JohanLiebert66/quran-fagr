@@ -646,3 +646,163 @@ body.reading-mode .md-typeset blockquote { font-size: calc(1.45rem * var(--qf-fo
 .qf-collapsed-node {
   display: none !important;
 }
+
+.surah-chip[hidden],
+.surah-empty-msg[hidden] {
+  display: none !important;
+}
+.khatma-snippet {
+  display: block;
+  margin-top: 0.25em;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* ---------- طيّ القائمة الجانبية والآيات والبحث داخل السورة ---------- */
+.qf-sidebar-toggle {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  margin-inline-end: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-family: "Cairo", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.qf-sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+@media screen and (min-width: 76.25em) {
+  .qf-sidebar-toggle {
+    display: inline-flex;
+  }
+  body.qf-sidebar-hidden .md-sidebar--primary {
+    display: none;
+  }
+  body.qf-sidebar-hidden .md-content {
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+}
+
+.qf-has-collapsible-toc > a.md-nav__link--active::after {
+  content: " ▾";
+  font-size: 0.75em;
+  opacity: 0.75;
+}
+.qf-has-collapsible-toc.qf-toc-collapsed > a.md-nav__link--active::after {
+  content: " ◂";
+}
+.qf-toc-collapsed > .md-nav--secondary {
+  display: none !important;
+}
+
+.ayah-jump-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.ayah-jump-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.surah-ayah-search {
+  flex: 1;
+  min-width: 190px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: "Cairo", "Noto Naskh Arabic", sans-serif;
+  font-size: 0.88rem;
+}
+.ayah-jump-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tl-note > h2 {
+  cursor: pointer;
+}
+.tl-note.qf-ayah-collapsed > :not(h2):not(blockquote) {
+  display: none !important;
+}
+.tl-note.qf-ayah-collapsed > h2::after {
+  content: " (مطوي — انقر للفتح ▾)";
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--md-default-fg-color--light);
+}
+.tl-note[hidden],
+.ayah-jump-chip[hidden] {
+  display: none !important;
+}
+
+/* ---------- أزرار تصفية الفروع الموضوعية للفوائد ---------- */
+.benefit-branch-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0.85em 1.1em;
+  margin: 0.8em 0 1em;
+  border-radius: 10px;
+  background: rgba(124, 77, 255, 0.06);
+  border: 1px solid rgba(124, 77, 255, 0.25);
+}
+.benefit-branch-label {
+  font-family: "Cairo", sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #6a3fd6;
+}
+[data-md-color-scheme="slate"] .benefit-branch-label {
+  color: #b39ddf;
+}
+.benefit-branch-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.benefit-branch-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 77, 255, 0.32);
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-family: "Cairo", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.benefit-branch-btn:hover {
+  border-color: #7c4dff;
+}
+.benefit-branch-btn.is-active {
+  background: #7c4dff;
+  border-color: #7c4dff;
+  color: #fff;
+}
+
+/* ---------- بنك الأدعية المأثورة (خط مريح للقراءة المباشرة) ---------- */
+.dua-bank blockquote {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: calc(1.28rem * var(--qf-font-scale, 1));
+  line-height: 2.1;
+  background: rgba(0, 150, 136, 0.06);
+  border-right: 4px solid var(--md-primary-fg-color);
+}
+.dua-bank ol > li {
+  margin-bottom: 0.9em;
+}

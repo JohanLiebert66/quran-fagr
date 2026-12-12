@@ -47,6 +47,8 @@ QUESTION_TAG_RE = re.compile(r"(?:^|[\s·*])#سؤال(?=$|[\s·*،,)\]])")
 ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
 AYAH_LABEL_RE = re.compile(r"^(آي[ا|ة|ات]*\s*\d+(?:\s*[-–—]\s*\d+)?)")
 AYAH_NUM_RE = re.compile(r"آي[ا|ة|ات]*\s*(\d+)")
+AYAH_HEAD_RANGE_RE = re.compile(r"^##\s+آي[ا|ة|ات]*\s+(\d+)(?:\s*[-–—]\s*(\d+))?\b(.*)$")
+VERSE_REF_LINK_RE = re.compile(r"\[([^\]]*?:\s*(\d+))\]\((\.\./verses/(\d{3}-[^)#\s]+)\.md)\)")
 _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 # صفحة فهرس الوسوم (في surahs/)؛ صفحات الملاحظات تحتها بمستوى واحد ⇒ "../"
@@ -57,11 +59,12 @@ _khatma_for = None          # دالة المطابقة من khatmas_registry
 _tag_anchor = None          # دالة مُعرِّف قسم الوسم من tag_vocabulary
 _POPULATED_VERSES: list[tuple[int, str, str]] = []  # [(surah_num, filename, label), ...]
 _POPULATED_BY_NAME: dict[str, int] = {}
+_VERSE_ANCHORS: dict[str, list[tuple[int, int, str]]] = {}  # stem -> [(a1, a2, anchor), ...]
 
 
 def on_config(config):
-    """يحمّل سجل الختمات وقائمة السور المتدارسة مرّة واحدة عند بدء البناء."""
-    global _KHATMAS, _khatma_for, _tag_anchor, _POPULATED_VERSES, _POPULATED_BY_NAME
+    """يحمّل سجل الختمات وقائمة السور المتدارسة ومراسي الآيات مرّة واحدة عند بدء البناء."""
+    global _KHATMAS, _khatma_for, _tag_anchor, _POPULATED_VERSES, _POPULATED_BY_NAME, _VERSE_ANCHORS
     scripts_dir = Path(__file__).resolve().parent.parent
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
@@ -75,6 +78,7 @@ def on_config(config):
     _KHATMAS = parse_registry(docs_dir / "khatmas" / "index.md")
 
     pop: list[tuple[int, str, str]] = []
+    anchors_map: dict[str, list[tuple[int, int, str]]] = {}
     verses_dir = docs_dir / "verses"
     if verses_dir.exists():
         for f in sorted(verses_dir.glob("*.md")):
@@ -86,6 +90,17 @@ def on_config(config):
             has_general = "<!-- fajr-general-start -->" in raw
             clean = re.sub(r"<!--.*?-->", "", raw, flags=re.DOTALL)
             clean = re.sub(r"```.*?```", "", clean, flags=re.DOTALL)
+            file_anchors: list[tuple[int, int, str]] = []
+            for ln in clean.splitlines():
+                hm = AYAH_HEAD_RANGE_RE.match(ln)
+                if hm:
+                    a1 = int(hm.group(1))
+                    a2 = int(hm.group(2)) if hm.group(2) else a1
+                    id_m = ATTR_ID_RE.search(hm.group(3))
+                    anch = id_m.group(1) if id_m else str(a1)
+                    file_anchors.append((a1, a2, anch))
+            if file_anchors:
+                anchors_map[f.stem] = file_anchors
             has_h2 = bool(re.search(r"^##\s+\S", clean, re.MULTILINE))
             if has_h2 or has_general:
                 sname = BY_NUMBER.get(sid, f.stem[4:])
@@ -93,6 +108,7 @@ def on_config(config):
     pop.sort(key=lambda x: x[0])
     _POPULATED_VERSES = pop
     _POPULATED_BY_NAME = {fname: idx for idx, (_, fname, _) in enumerate(pop)}
+    _VERSE_ANCHORS = anchors_map
     return config
 
 
@@ -134,6 +150,24 @@ def _linkify_tags(text: str) -> str:
     return TAG_RE.sub(repl, text)
 
 
+def _resolve_verse_links(text: str) -> str:
+    """يربط [السورة:آية](../verses/NNN-سورة.md) مباشرةً بمرساة الآية #N إن وُجدت."""
+    if not _VERSE_ANCHORS:
+        return text
+
+    def repl(m: re.Match) -> str:
+        link_label = m.group(1)
+        ayah = int(m.group(2))
+        rel_path = m.group(3)
+        stem = m.group(4)
+        for a1, a2, anch in _VERSE_ANCHORS.get(stem, []):
+            if a1 <= ayah <= a2:
+                return f"[{link_label}]({rel_path}#{anch})"
+        return m.group(0)
+
+    return VERSE_REF_LINK_RE.sub(repl, text)
+
+
 def _build_jump_bar(lines: list[str], h2_idx: list[int]) -> str | None:
     chips: list[str] = []
     for i in h2_idx:
@@ -146,13 +180,22 @@ def _build_jump_bar(lines: list[str], h2_idx: list[int]) -> str | None:
             continue
         lbl_m = AYAH_LABEL_RE.match(clean)
         label = _ar(lbl_m.group(1)) if lbl_m else clean[:24]
-        chips.append(f'<a class="ayah-jump-chip" href="#{anchor}">{label}</a>')
+        chips.append(
+            f'<a class="ayah-jump-chip" href="#{anchor}" data-ayah="{anchor}" data-label="{label}">{label}</a>'
+        )
     if not chips:
         return None
     return (
-        '<div class="ayah-jump-bar" aria-label="الانتقال السريع للآيات">\n'
-        f'  <span class="ayah-jump-label">⚡ الآيات المدارسة ({_ar(len(chips))}):</span>\n'
-        f'  {"".join(chips)}\n'
+        '<div class="ayah-jump-bar" aria-label="الانتقال السريع والبحث داخل السورة">\n'
+        '  <div class="ayah-jump-toolbar">\n'
+        f'    <span class="ayah-jump-label">⚡ الآيات المدارسة ({_ar(len(chips))}):</span>\n'
+        '    <input type="search" id="surah-ayah-search" class="surah-ayah-search" placeholder="🔍 رقم الآية أو كلمة داخل السورة..." autocomplete="off" aria-label="بحث داخل السورة">\n'
+        '    <button type="button" id="surah-collapse-all" class="page-collapse-btn">طيّ كل الآيات</button>\n'
+        '  </div>\n'
+        '  <div class="ayah-jump-chips">\n'
+        f'    {"".join(chips)}\n'
+        '  </div>\n'
+        '  <p id="surah-ayah-empty" class="surah-empty-msg" hidden>لا توجد آية مطابقة داخل هذه السورة.</p>\n'
         "</div>"
     )
 
@@ -187,8 +230,25 @@ def _build_empty_notice(filename: str) -> str:
     )
 
 
+def _inject_ai_disclaimer(markdown: str) -> str:
+    banner = (
+        '\n!!! warning "تنبيه منهجي — محتوى مولّد كلياً بالذكاء الاصطناعي"\n'
+        '    هذا الشرح مولّد **كلياً بالذكاء الاصطناعي** للاستئناس بالنظرة الإجمالية للسورة، '
+        'ولم يخضع كله للمدارسة التفصيلية في حلقة الفجر. لتدبرات الحلقة المحقّقة بالمراجع المعتمدة، '
+        'راجع قسم **[تدبر الآيات](../verses/index.md)**.\n'
+    )
+    lines = markdown.split("\n")
+    h1_pos = next((idx for idx, ln in enumerate(lines) if H1_RE.match(ln)), -1)
+    if h1_pos >= 0:
+        out = lines[: h1_pos + 1] + [banner] + lines[h1_pos + 1 :]
+        return "\n".join(out)
+    return banner.lstrip() + "\n" + markdown
+
+
 def on_page_markdown(markdown: str, *, page, config, files) -> str:
     norm_path = page.file.src_path.replace("\\", "/")
+    if norm_path.startswith(("quran/", "quran2/")) and not norm_path.endswith("/index.md"):
+        return _inject_ai_disclaimer(markdown)
     kind = _classify(norm_path)
     if kind is None:
         return markdown
@@ -246,7 +306,7 @@ def on_page_markdown(markdown: str, *, page, config, files) -> str:
                     badges.append(
                         f'<span class="note-type note-type--khatma">ختمة {_ar(k["number"])}</span>'
                     )
-        lines[i] = f'{m.group(1)}{chip}{"".join(badges)}{_linkify_tags(body)}'
+        lines[i] = f'{m.group(1)}{chip}{"".join(badges)}{_resolve_verse_links(_linkify_tags(body))}'
 
     if not is_verses:
         return "\n".join(lines)

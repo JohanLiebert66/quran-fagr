@@ -100,8 +100,8 @@ def scan_verses() -> list[dict]:
 
 def replace_block(text: str, marker: str, body: str) -> str:
     pattern = re.compile(
-        rf"(<!-- {marker}-start -->).*?(<!-- {marker}-end -->)",
-        re.DOTALL,
+        rf"(^[ \t]*<!-- {marker}-start -->).*?(^[ \t]*<!-- {marker}-end -->)",
+        re.DOTALL | re.MULTILINE,
     )
     if not pattern.search(text):
         raise ValueError(f"لم يُعثر على الوسم <!-- {marker}-start/end --> في {HOME_MD.name}")

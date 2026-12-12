@@ -60,6 +60,8 @@ def collect() -> list[dict]:
         for page in sorted(d_dir.rglob("*.md")):
             if page.name == "index.md":
                 continue
+            if "أدعية" in page.relative_to(SURAHS).parts:
+                continue
             if not is_verses and page.name in EXCLUDED_FAJR:
                 continue
 

@@ -38,6 +38,8 @@ EXCLUDED_FAJR = {
 
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 HEAD_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
+H3_RE = re.compile(r"^###\s+(.+?)\s*$")
+ATTR_ID_RE = re.compile(r"\{:\s*#([^\s}]+)\s*\}")
 SURAH_LINK_RE = re.compile(r"\[([^:\]]+)(?::(\d+))?\]\((?:\.\./)?(?:verses|quran)/(\d{3})-[^)#]+\.md(?:#[^)]*)?\)")
 AYAH_TITLE_RE = re.compile(r"آي[ا|ة|ات]*\s*(\d+)")
 
@@ -58,6 +60,22 @@ def _parse_dates(line: str) -> list[date]:
     return sorted(out)
 
 
+def _clean_snippet(raw: str, max_len: int = 135) -> str:
+    """تنظيف المقتطف من رموز القوائم والعناوين وتنسيقات Markdown المبتورة."""
+    s = raw.strip()
+    s = ATTR_ID_RE.sub("", s)
+    # إزالة بادئات القوائم المتكررة (- / * / • / 1. / >)
+    s = re.sub(r"^(?:[-*•>]\s+|\d+[\.\)]\s+)+", "", s).strip()
+    # إزالة تنسيقات التشديد والروابط لتفادي كسر السطر عند الاقتطاع
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+    s = re.sub(r"[*_`]+", "", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) <= max_len:
+        return s
+    cut = s[:max_len].rsplit(" ", 1)[0].strip()
+    return (cut or s[:max_len]).rstrip("،؛:.- ") + "…"
+
+
 def collect_notes() -> list[dict]:
     """يُعيد قائمة بالملاحظات متضمنة التاريخ، السورة، ورقم الآية."""
     out = []
@@ -68,6 +86,8 @@ def collect_notes() -> list[dict]:
         is_fajr = d.name == "fajr"
         for page in sorted(d.rglob("*.md")):
             if page.name == "index.md":
+                continue
+            if "أدعية" in page.relative_to(SURAHS).parts:
                 continue
             if is_fajr and page.name in EXCLUDED_FAJR:
                 continue
@@ -86,7 +106,7 @@ def collect_notes() -> list[dict]:
                 section_start = h.end()
                 section_end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
                 section = text[section_start:section_end]
-                lines = section.lstrip().split("\n", 8)
+                lines = section.lstrip().split("\n", 12)
                 dts: list[date] = []
                 snippet = ""
                 surah_num = 999
@@ -94,9 +114,9 @@ def collect_notes() -> list[dict]:
                 ayah_num = 0
 
                 raw_head = h.group(1).strip()
-                id_m = re.search(r"\{:\s*#([^\s}]+)\s*\}", raw_head)
+                id_m = ATTR_ID_RE.search(raw_head)
                 anchor = id_m.group(1) if id_m else ""
-                clean_title = re.sub(r"\{:\s*#([^\s}]+)\s*\}", "", raw_head).strip()
+                clean_title = ATTR_ID_RE.sub("", raw_head).strip().rstrip(":").strip()
 
                 for j, line in enumerate(lines[:6]):
                     stripped = line.strip()
@@ -110,11 +130,24 @@ def collect_notes() -> list[dict]:
                                 surah_name = BY_NUMBER.get(surah_num, sm.group(1).strip())
                                 ayah_num = int(sm.group(2)) if sm.group(2) else 0
 
-                            for k in range(j + 1, min(len(lines), j + 6)):
+                            # في صفحات الآيات نفضّل عنوان H3 التوضيحي أولاً، وإلا أول سطر نثري نظيف
+                            h3_cand = ""
+                            prose_cand = ""
+                            for k in range(j + 1, len(lines)):
                                 cand = lines[k].strip()
-                                if cand and not cand.startswith(">") and not cand.startswith("#"):
-                                    snippet = cand[:140]
+                                if not cand or cand.startswith(">") or cand == "---":
+                                    continue
+                                h3m = H3_RE.match(cand)
+                                if h3m:
+                                    if not h3_cand:
+                                        h3_cand = h3m.group(1).strip()
+                                    continue
+                                if not cand.startswith("#") and not prose_cand:
+                                    prose_cand = cand
                                     break
+                            chosen = h3_cand if (not is_fajr and h3_cand) else (prose_cand or h3_cand)
+                            if chosen:
+                                snippet = _clean_snippet(chosen)
                             break
 
                 if not dts:
@@ -195,9 +228,13 @@ def write_khatma_page(k: dict, notes: list[dict]) -> Path:
                 for n in s_notes:
                     anchor_part = f"#{n['anchor']}" if n.get("anchor") else ""
                     link = f"../{n['rel']}{anchor_part}"
-                    lines.append(f"- **[{n['title']}]({link})** — *{n['label']}*")
                     if n["snippet"]:
-                        lines.append(f"    - {n['snippet']}")
+                        lines.append(
+                            f"- **[{n['title']}]({link})** — *{n['label']}*"
+                            f'<span class="khatma-snippet">{n["snippet"]}</span>'
+                        )
+                    else:
+                        lines.append(f"- **[{n['title']}]({link})** — *{n['label']}*")
                 lines.append("")
 
     path.write_text("\n".join(lines), encoding="utf-8")

@@ -82,3 +82,14 @@ A chronological record of durable architectural, workflow, and scholarly decisio
   2. Inject build-time ayah jump bars, prev/next populated-surah pagers, and empty-surah notices via `scripts/hooks/note_types.py` without polluting source Markdown, and enhance `reading-mode.js` with `أ+`/`أ-` font scaling, one-tap anchor copy, and in-page Q&A search/collapse.
   3. Provide `scripts/rebuild.py`, `scripts/add_note.py`, `scripts/whatsapp_harvest.py`, and `.github/ISSUE_TEMPLATE/` forms to streamline daily authoring and mobile community contributions.
 - **Consequences:** Zero homepage drift, instant mobile/desktop navigation, and one-command authoring/rebuild workflows.
+
+## ADR-011 — Re-Expose AI Surah Tabs with Disclaimers, Benefit Sub-Category Taxonomy & Pure Duas Bank
+- **Date:** 2026-12-12
+- **Status:** Accepted
+- **Context:** Users requested keeping the 114-surah AI overviews (`quran/`, `quran2/`) accessible at the end of navigation clearly labeled as AI-generated, organizing large benefit pages (`فوائد-لغوية`, `فوائد-بلاغية`, `فوائد-فقهية`) into enforced topic sub-categories, adding a dedicated pure-recitation Duas Bank (`surahs/fajr/أدعية/`) free of commentary/filler, and fixing live preview UX issues (direct `#ayah` links from metadata, collapsible sidebar/ayahs, Khatma snippet formatting, and homepage card indentation).
+- **Decision:**
+  1. Restore `quran/` and `quran2/` at the end of `surahs/.pages` with automatic per-page AI warning banners injected by `note_types.py`.
+  2. Define `scripts/benefit_taxonomy.py` as the single source of truth for `#فرع-...` branch tags, enforced by `validate_notes.py --strict`, auto-suggested by `add_note.py`, and surfaced via `build_benefit_hubs.py` interactive filters.
+  3. Create `surahs/fajr/أدعية/` with 5 pure-recitation collections (max 10 verified Quran/Sunnah duas each, Prophetic opening/closing etiquette) governed by `.agents/skills/duas-bank-manager/SKILL.md`.
+  4. Resolve metadata `[Surah:Ayah]` links directly to `#ayah` anchors at build time in `note_types.py`, add collapsible sidebar/active-TOC/ayah controls + in-surah search, and clean Khatma snippet rendering.
+- **Consequences:** Every benefit is formally categorized and validated, readers can pray directly from pure Dua collections or jump directly to any ayah from Q&A pages, and AI-generated overviews remain clearly distinguished from verified study-circle notes.

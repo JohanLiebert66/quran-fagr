@@ -27,6 +27,7 @@ PROJECT_ROOT = SCRIPTS_DIR.parent
 
 BUILD_PIPELINE = [
     "link_fajr_to_verses.py",
+    "build_benefit_hubs.py",
     "build_khatmas.py",
     "build_surah_index.py",
     "build_whatsnew.py",

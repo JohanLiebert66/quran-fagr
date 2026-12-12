@@ -125,7 +125,15 @@
 
 ---
 
-## Phase 5 — Future Enhancements (Backlog)
+## Phase 5 — Future Enhancements & Post-Review Additions (Completed / Backlog)
 
+### Completed Enhancements (2026-12-12)
+- [x] **Direct Ayah Anchor Resolution:** `note_types.py` rewrites `[السورة:آية](../verses/NNN-سورة.md)` metadata links to `../verses/NNN-سورة.md#آية` at build time whenever the ayah heading exists.
+- [x] **AI Overview Tabs with Disclaimers:** Restored `quran/` and `quran2/` at the end of `surahs/.pages` with `index.md` notices and automatic per-page AI warning banners.
+- [x] **Collapsible Sidebar, Active TOC & Ayah Controls:** Added desktop sidebar toggle (`.qf-sidebar-toggle`), click-active-item TOC collapse (`.qf-toc-collapsed`), collapsible ayahs, and in-surah quick search (`#surah-ayah-search`).
+- [x] **Benefit Sub-Category Taxonomy:** Added `scripts/benefit_taxonomy.py`, `scripts/build_benefit_hubs.py`, `validate_notes.py` `#فرع-...` enforcement, `add_note.py` auto-suggestion, and interactive `.benefit-branch-bar` filters across `فوائد-لغوية.md`, `فوائد-بلاغية.md`, and `فوائد-فقهية.md`.
+- [x] **Pure-Recitation Duas Bank (`surahs/fajr/أدعية/`):** Created 5 themed collections (max 10 verified Quran/Sunnah duas each, zero filler, Prophetic opening/closing etiquette) + `.agents/skills/duas-bank-manager/SKILL.md`.
+
+### Backlog
 - [ ] **Local Grounded Search / RAG (`Vane` Integration):** Execute or adapt the engineering plan in [docs/plans/vane-search-integration.md](plans/vane-search-integration.md) for local semantic search over `data/tafsir/` and `data/hadith/`.
 - [ ] **Khatma Print / PDF Digest:** Optional export script turning any completed Khatma (`surahs/khatmas/NNN-*.md`) into a formatted Arabic PDF booklet.

@@ -39,12 +39,13 @@ A practical guide for adding verse reflections (*تدبر الآيات*) and Faj
 ### B. Fajr Category Note (`surahs/fajr/<category>.md`)
 - **Placement:** Reverse chronological (**newest at the top** of the file, right below the intro/header).
 - **Target Files:**
-  - `فوائد-لغوية.md` (`#لغة`, `#مفردات`)
-  - `فوائد-بلاغية.md` (`#بلاغة`)
+  - `فوائد-لغوية.md` (`#لغة`, `#مفردات`, plus mandatory `#فرع-...` from `scripts/benefit_taxonomy.py`)
+  - `فوائد-بلاغية.md` (`#بلاغة`, plus mandatory `#فرع-...` from `scripts/benefit_taxonomy.py`)
+  - `فوائد-فقهية.md` (`#فقه`, plus mandatory `#فرع-...` from `scripts/benefit_taxonomy.py`)
   - `أسئلة-وأجوبة.md` (`#سؤال`, `#تفسير`, `#عقيدة`) — keep answers full and unabridged
-  - `فوائد-فقهية.md` (`#فقه`)
-  - `قواعد-وتنبيهات-عامة.md` (`#منهج`, `#قواعد`)
+  - `قواعد-وتنبيهات-عامة.md` (`#أصول`, `#تفسير`, `#منهج`)
   - `تجويد.md` (`#تجويد`)
+  - `أدعية/0N-*.md` (pure-recitation Duas Bank — no metadata line, max 10 verified duas, follow `.agents/skills/duas-bank-manager/SKILL.md`)
 - **Template:**
   ```markdown
   ## عنوان الفائدة {: #slug-anchor }

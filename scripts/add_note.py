@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from surahs import BY_NUMBER
 from validate_notes import AYAH_COUNTS
+from benefit_taxonomy import BENEFIT_BRANCHES, suggest_branch
 
 PROJECT = ROOT.parent
 VERSES_DIR = PROJECT / "surahs" / "verses"
@@ -201,6 +202,11 @@ def apply_fajr_note(
     orig = target.read_text(encoding="utf-8")
     anch = anchor.strip().lstrip("#") if anchor else slugify_unicode(title, "-")
     head_line = f"## {title} {{: #{anch} }}" if anch else f"## {title}"
+
+    if target.stem in BENEFIT_BRANCHES and not any(t in BENEFIT_BRANCHES[target.stem] for t in tags):
+        branch = suggest_branch(target.stem, title, body)
+        if branch:
+            tags = list(tags) + [branch]
 
     parts = [note_date] + [f"#{t}" for t in tags]
     if surah is not None:

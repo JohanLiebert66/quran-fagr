@@ -201,9 +201,13 @@
 
     function applyFilter() {
       var q = normalizeArabic(input.value);
+      var activeBranchBtn = typeset.querySelector(".benefit-branch-btn.is-active");
+      var branch = activeBranchBtn ? (activeBranchBtn.getAttribute("data-branch") || "all") : "all";
       var shown = 0;
       sections.forEach(function (sec) {
-        sec.hiddenBySearch = !!(q && sec.text.indexOf(q) === -1);
+        var matchSearch = !q || sec.text.indexOf(q) !== -1;
+        var matchBranch = branch === "all" || sec.text.indexOf(normalizeArabic("#" + branch)) !== -1;
+        sec.hiddenBySearch = !(matchSearch && matchBranch);
         if (!sec.hiddenBySearch) shown++;
         syncSection(sec);
       });
@@ -238,10 +242,121 @@
     applyFilter();
   }
 
+  function setupVersePageControls() {
+    var typeset = document.querySelector(".md-content .md-typeset");
+    if (!typeset) return;
+    var notes = Array.prototype.slice.call(typeset.querySelectorAll(".tl-note"));
+    if (!notes.length) return;
+
+    var searchInput = document.getElementById("surah-ayah-search");
+    var collapseBtn = document.getElementById("surah-collapse-all");
+    var emptyMsg = document.getElementById("surah-ayah-empty");
+    var chips = Array.prototype.slice.call(typeset.querySelectorAll(".ayah-jump-chip"));
+
+    notes.forEach(function (note) {
+      var h2 = note.querySelector(":scope > h2");
+      if (!h2 || h2.dataset.qfAyahBound) return;
+      h2.dataset.qfAyahBound = "1";
+      h2.addEventListener("click", function (e) {
+        if (e.target.closest("a, button")) return;
+        note.classList.toggle("qf-ayah-collapsed");
+      });
+    });
+
+    if (collapseBtn && !collapseBtn.dataset.qfBound) {
+      collapseBtn.dataset.qfBound = "1";
+      var allCollapsed = false;
+      collapseBtn.addEventListener("click", function () {
+        allCollapsed = !allCollapsed;
+        collapseBtn.textContent = allCollapsed ? "فتح كل الآيات" : "طيّ كل الآيات";
+        notes.forEach(function (note) {
+          note.classList.toggle("qf-ayah-collapsed", allCollapsed);
+        });
+      });
+    }
+
+    if (searchInput && !searchInput.dataset.qfBound) {
+      searchInput.dataset.qfBound = "1";
+      var filterNotes = function () {
+        var q = normalizeArabic(searchInput.value);
+        var shown = 0;
+        var visibleAnchors = {};
+        notes.forEach(function (note) {
+          var h2 = note.querySelector(":scope > h2");
+          var aid = h2 ? h2.id : "";
+          var txt = normalizeArabic(note.textContent || "");
+          var ok = !q || txt.indexOf(q) !== -1 || (aid && aid.indexOf(q) !== -1);
+          note.hidden = !ok;
+          if (ok) {
+            shown++;
+            if (aid) visibleAnchors[aid] = true;
+            if (q) note.classList.remove("qf-ayah-collapsed");
+          }
+        });
+        chips.forEach(function (ch) {
+          var aid = ch.getAttribute("data-ayah") || "";
+          ch.hidden = !!(q && !visibleAnchors[aid]);
+        });
+        if (emptyMsg) emptyMsg.hidden = shown > 0;
+      };
+      searchInput.addEventListener("input", filterNotes);
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          var first = notes.find(function (n) { return !n.hidden; });
+          if (first) {
+            e.preventDefault();
+            first.classList.remove("qf-ayah-collapsed");
+            first.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      });
+    }
+  }
+
+  function setupBenefitBranchFilter() {
+    var typeset = document.querySelector(".md-content .md-typeset");
+    if (!typeset) return;
+    var btns = Array.prototype.slice.call(typeset.querySelectorAll(".benefit-branch-btn"));
+    if (!btns.length) return;
+
+    var h2s = Array.prototype.slice.call(typeset.querySelectorAll(":scope > h2"));
+    if (!h2s.length) return;
+
+    var searchInput = typeset.querySelector(".page-filter-input");
+    btns.forEach(function (btn) {
+      if (btn.dataset.qfBound) return;
+      btn.dataset.qfBound = "1";
+      btn.addEventListener("click", function () {
+        btns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        if (searchInput) {
+          searchInput.dispatchEvent(new Event("input"));
+          return;
+        }
+        // Fallback for shorter pages without .page-filter-bar (e.g. فوائد-فقهية)
+        var branch = btn.getAttribute("data-branch") || "all";
+        h2s.forEach(function (h2, idx) {
+          var nextH2 = h2s[idx + 1] || null;
+          var nodes = [];
+          var cur = h2.nextElementSibling;
+          while (cur && cur !== nextH2) {
+            nodes.push(cur);
+            cur = cur.nextElementSibling;
+          }
+          var txt = normalizeArabic(h2.textContent + " " + nodes.map(function (n) { return n.textContent; }).join(" "));
+          var hide = branch !== "all" && txt.indexOf(normalizeArabic("#" + branch)) === -1;
+          h2.classList.toggle("qf-hidden-node", hide);
+          nodes.forEach(function (n) { n.classList.toggle("qf-hidden-node", hide); });
+        });
+      });
+    });
+  }
+
   function setupAll() {
     initFloatingControls();
     setupShareButtons();
     setupLongFajrToolbar();
+    setupBenefitBranchFilter();
+    setupVersePageControls();
   }
 
   if (typeof document$ !== "undefined") {

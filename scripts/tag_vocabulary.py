@@ -13,6 +13,8 @@ tag_vocabulary.py — المعجم المعتمد للوسوم (مصدر واح�
 """
 from __future__ import annotations
 
+from benefit_taxonomy import BENEFIT_BRANCHES
+
 # فئة الوسم -> {الوسم: وصف موجز}
 VOCABULARY: dict[str, dict[str, str]] = {
     "موضوعية": {
@@ -43,6 +45,11 @@ VOCABULARY: dict[str, dict[str, str]] = {
         "فقه": "الأحكام الفقهية",
         "تجويد": "أحكام التلاوة",
         "عقيدة": "مسائل الاعتقاد",
+    },
+    "فروع-الفوائد": {
+        tag: f"{label}: {desc}"
+        for branches in BENEFIT_BRANCHES.values()
+        for tag, (label, desc) in branches.items()
     },
 }
 
