@@ -23,7 +23,7 @@
     <div class="surah-picker-title">⚡ انتقال فوري لأي سورة في تدبر الآيات</div>
     <div class="home-stats-bar">
       <span class="home-stat-pill">📖 ٥٠ سورة متدارسة</span>
-      <span class="home-stat-pill">✨ ١٣٥ موضع تدبر</span>
+      <span class="home-stat-pill">✨ ١٣٦ موضع تدبر</span>
       <span class="home-stat-pill">🗓️ ٣ ختمات</span>
     </div>
   </div>
@@ -73,7 +73,7 @@
       <a class="surah-chip surah-chip--empty" href="verses/036-يس/" data-populated="0" data-num="36" data-name="يس"><span class="surah-label">036 يس</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/037-الصافات/" data-populated="1" data-num="37" data-name="الصافات"><span class="surah-label">037 الصافات</span> <span class="surah-count">٤</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/038-ص/" data-populated="1" data-num="38" data-name="ص"><span class="surah-label">038 ص</span> <span class="surah-count">١</span></a>
-      <a class="surah-chip surah-chip--populated" href="verses/039-الزمر/" data-populated="1" data-num="39" data-name="الزمر"><span class="surah-label">039 الزمر</span> <span class="surah-count">١</span></a>
+      <a class="surah-chip surah-chip--populated" href="verses/039-الزمر/" data-populated="1" data-num="39" data-name="الزمر"><span class="surah-label">039 الزمر</span> <span class="surah-count">٢</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/040-غافر/" data-populated="0" data-num="40" data-name="غافر"><span class="surah-label">040 غافر</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/041-فصلت/" data-populated="1" data-num="41" data-name="فصلت"><span class="surah-label">041 فصلت</span> <span class="surah-count">١</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/042-الشورى/" data-populated="1" data-num="42" data-name="الشورى"><span class="surah-label">042 الشورى</span> <span class="surah-count">٤</span></a>
@@ -161,11 +161,11 @@
     <span class="daily-reflection-kind" id="daily-kind">تدبر آية</span>
     <button type="button" id="daily-shuffle-btn" class="daily-shuffle-btn">↻ وقفة أخرى</button>
   </div>
-  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/037-الصافات/#175">الصافات — آية 175: الفرق اللغوي والبلاغي بين ﴿وَأَبْصِرْهُمْ﴾ [175] و﴿وَأَبْصِرْ﴾ [179] ومعنى «أنظرهم»</a></h3>
-  <blockquote class="daily-reflection-quote">&quot;وَأَبْصِرْهُمْ فَسَوْفَ يُبْصِرُونَ&quot; · &quot;وَأَبْصِرْ فَسَوْفَ يُبْصِرُونَ&quot; [الصافات: 175، 179]</blockquote>
-  <p class="daily-reflection-excerpt" id="daily-excerpt">1. الفرق بين ذكر المفعول به «هُمْ» وحذفه: ﴿وَأَبْصِرْهُمْ﴾ [آية 175]: ذُكر المفعول به الضمير («هُمْ») لتوجيه النظر إلى ذوات المشركين وأحوالهم ومراقبتهم وهم يستعجلون العذاب استهزاءً: ﴿أَفَبِعَذَابِنَا يَسْتَعْجِلُونَ﴾…</p>
+  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/039-الزمر/#35">الزمر — آية 35: معنى «أسوأ» و«أحسن» ومعنى الآية والمقصود منها</a></h3>
+  <blockquote class="daily-reflection-quote">&quot;لِيُكَفِّرَ ٱللَّهُ عَنْهُمْ أَسْوَأَ ٱلَّذِى عَمِلُوا۟ وَيَجْزِيَهُمْ أَجْرَهُم بِأَحْسَنِ ٱلَّذِى كَانُوا۟ يَعْمَلُونَ&quot;</blockquote>
+  <p class="daily-reflection-excerpt" id="daily-excerpt">معنى «أسوأ» و«أحسن»: على باب التفضيل (التقسيم والأَوْلَوية): قسّم السعدي عمل الإنسان إلى ثلاثة: أسوأ (المعاصي كلها)، وأحسن (الطاعات كلها)، ولا أسوأ ولا أحسن (المباحات). وبيّن الوسيط وابن عاشور أن تكفير أسوأ الأعمال…</p>
   <div class="daily-reflection-foot">
-    <a id="daily-link" class="daily-reflection-link" href="verses/037-الصافات/#175">← قراءة الوقفة كاملة</a>
+    <a id="daily-link" class="daily-reflection-link" href="verses/039-الزمر/#35">← قراءة الوقفة كاملة</a>
   </div>
 </div>
 <!-- home-daily-reflection-end -->
@@ -184,11 +184,11 @@
     
     **أبرز السور المتدارسة مؤخراً:**
     <!-- home-recent-surahs-start -->
+    - [039 — الزمر](verses/039-الزمر.md) *(2026-12-15 — ٢ مواضع)*
+    - [046 — الأحقاف](verses/046-الأحقاف.md) *(2026-12-15 — موضع واحد)*
     - [037 — الصافات](verses/037-الصافات.md) *(2026-12-12 — ٤ مواضع)*
     - [038 — ص](verses/038-ص.md) *(2026-12-12 — موضع واحد)*
-    - [039 — الزمر](verses/039-الزمر.md) *(2026-12-12 — موضع واحد)*
     - [035 — فاطر](verses/035-فاطر.md) *(2026-12-11 — موضع واحد)*
-    - [033 — الأحزاب](verses/033-الأحزاب.md) *(2026-12-10 — ٥ مواضع)*
     <!-- home-recent-surahs-end -->
     
     [← دليل قسم تدبر الآيات](verses/index.md)
