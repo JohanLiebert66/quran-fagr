@@ -1,0 +1,27 @@
+{
+  "name": "تدبر القرآن — مشروع فجر",
+  "short_name": "قرآن فجر",
+  "description": "بوابة توثيق ومدارسة تدبرات حلقة الفجر اليومية، وبنك الأسئلة والأجوبة والفوائد والأدعية المأثورة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#009688",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
