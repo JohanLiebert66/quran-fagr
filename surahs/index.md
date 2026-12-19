@@ -8,7 +8,7 @@
 
 <div class="quick-action-bar" markdown>
 <!-- home-quick-khatma-start -->
-[🟢 **ختمة الفجر الثالثة (الجارية)**](khatmas/003-ختمة-الفجر-الثالثة.md){ .md-button .md-button--primary }
+[🟢 **ختمة الفجر الرابعة (الجارية)**](khatmas/004-ختمة-الفجر-الرابعة.md){ .md-button .md-button--primary }
 <!-- home-quick-khatma-end -->
 [📋 **سجل الأسئلة والأجوبة (بالأحدث)**](fajr/سجل-الأسئلة.md){ .md-button }
 [📖 **تدبر الآيات**](verses/index.md){ .md-button }
@@ -22,15 +22,15 @@
   <div class="surah-picker-header">
     <div class="surah-picker-title">⚡ انتقال فوري لأي سورة في تدبر الآيات</div>
     <div class="home-stats-bar">
-      <span class="home-stat-pill">📖 ٥٠ سورة متدارسة</span>
-      <span class="home-stat-pill">✨ ١٣٦ موضع تدبر</span>
-      <span class="home-stat-pill">🗓️ ٣ ختمات</span>
+      <span class="home-stat-pill">📖 ٥١ سورة متدارسة</span>
+      <span class="home-stat-pill">✨ ١٣٩ موضع تدبر</span>
+      <span class="home-stat-pill">🗓️ ٤ ختمات</span>
     </div>
   </div>
   <div class="surah-picker-controls">
     <input type="search" id="surah-search-input" class="surah-search-input" placeholder="🔍 اكتب اسم السورة أو رقمها (مثل: البقرة، الصافات، 37)..." autocomplete="off" aria-label="البحث عن سورة">
     <div class="surah-filter-tabs" role="tablist" aria-label="تصفية السور">
-      <button type="button" class="surah-filter-btn is-active" data-filter="populated">السور المتدارسة (٥٠)</button>
+      <button type="button" class="surah-filter-btn is-active" data-filter="populated">السور المتدارسة (٥١)</button>
       <button type="button" class="surah-filter-btn" data-filter="all">كل السور (١١٤)</button>
     </div>
   </div>
@@ -86,7 +86,7 @@
       <a class="surah-chip surah-chip--populated" href="verses/049-الحجرات/" data-populated="1" data-num="49" data-name="الحجرات"><span class="surah-label">049 الحجرات</span> <span class="surah-count">١</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/050-ق/" data-populated="1" data-num="50" data-name="ق"><span class="surah-label">050 ق</span> <span class="surah-count">١</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/051-الذاريات/" data-populated="1" data-num="51" data-name="الذاريات"><span class="surah-label">051 الذاريات</span> <span class="surah-count">١</span></a>
-      <a class="surah-chip surah-chip--populated" href="verses/052-الطور/" data-populated="1" data-num="52" data-name="الطور"><span class="surah-label">052 الطور</span> <span class="surah-count">٤</span></a>
+      <a class="surah-chip surah-chip--populated" href="verses/052-الطور/" data-populated="1" data-num="52" data-name="الطور"><span class="surah-label">052 الطور</span> <span class="surah-count">٦</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/053-النجم/" data-populated="1" data-num="53" data-name="النجم"><span class="surah-label">053 النجم</span> <span class="surah-count">٤</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/054-القمر/" data-populated="0" data-num="54" data-name="القمر"><span class="surah-label">054 القمر</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/055-الرحمن/" data-populated="1" data-num="55" data-name="الرحمن"><span class="surah-label">055 الرحمن</span> <span class="surah-count">١</span></a>
@@ -124,7 +124,7 @@
       <a class="surah-chip surah-chip--empty" href="verses/087-الأعلى/" data-populated="0" data-num="87" data-name="الأعلى"><span class="surah-label">087 الأعلى</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/088-الغاشية/" data-populated="0" data-num="88" data-name="الغاشية"><span class="surah-label">088 الغاشية</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/089-الفجر/" data-populated="0" data-num="89" data-name="الفجر"><span class="surah-label">089 الفجر</span></a>
-      <a class="surah-chip surah-chip--empty" href="verses/090-البلد/" data-populated="0" data-num="90" data-name="البلد"><span class="surah-label">090 البلد</span></a>
+      <a class="surah-chip surah-chip--populated" href="verses/090-البلد/" data-populated="1" data-num="90" data-name="البلد"><span class="surah-label">090 البلد</span> <span class="surah-count">١</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/091-الشمس/" data-populated="0" data-num="91" data-name="الشمس"><span class="surah-label">091 الشمس</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/092-الليل/" data-populated="0" data-num="92" data-name="الليل"><span class="surah-label">092 الليل</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/093-الضحى/" data-populated="0" data-num="93" data-name="الضحى"><span class="surah-label">093 الضحى</span></a>
@@ -161,11 +161,11 @@
     <span class="daily-reflection-kind" id="daily-kind">تدبر آية</span>
     <button type="button" id="daily-shuffle-btn" class="daily-shuffle-btn">↻ وقفة أخرى</button>
   </div>
-  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/039-الزمر/#35">الزمر — آية 35: معنى «أسوأ» و«أحسن» ومعنى الآية والمقصود منها</a></h3>
-  <blockquote class="daily-reflection-quote">&quot;لِيُكَفِّرَ ٱللَّهُ عَنْهُمْ أَسْوَأَ ٱلَّذِى عَمِلُوا۟ وَيَجْزِيَهُمْ أَجْرَهُم بِأَحْسَنِ ٱلَّذِى كَانُوا۟ يَعْمَلُونَ&quot;</blockquote>
-  <p class="daily-reflection-excerpt" id="daily-excerpt">معنى «أسوأ» و«أحسن»: على باب التفضيل (التقسيم والأَوْلَوية): قسّم السعدي عمل الإنسان إلى ثلاثة: أسوأ (المعاصي كلها)، وأحسن (الطاعات كلها)، ولا أسوأ ولا أحسن (المباحات). وبيّن الوسيط وابن عاشور أن تكفير أسوأ الأعمال…</p>
+  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/052-الطور/#12">الطور — آية 12: أصل كلمة «خَوْض» وسبب اختيارها</a></h3>
+  <blockquote class="daily-reflection-quote">&quot;ٱلَّذِينَ هُمْ فِى خَوْضٍۢ يَلْعَبُونَ&quot;</blockquote>
+  <p class="daily-reflection-excerpt" id="daily-excerpt">الجذر والأصل اللغوي: من الجذر (خ و ض)؛ وأصل الخَوْض في اللغة: الدخول والمشي في الماء مع تحريكه وتكديره وتخبّط القدم فيه بلا بصيرة بمواضع القدم، ثم استُعير للاندفاع في الكلام الباطل والجدل الكاذب على غير هدى (الوسيط)…</p>
   <div class="daily-reflection-foot">
-    <a id="daily-link" class="daily-reflection-link" href="verses/039-الزمر/#35">← قراءة الوقفة كاملة</a>
+    <a id="daily-link" class="daily-reflection-link" href="verses/052-الطور/#12">← قراءة الوقفة كاملة</a>
   </div>
 </div>
 <!-- home-daily-reflection-end -->
@@ -184,11 +184,11 @@
     
     **أبرز السور المتدارسة مؤخراً:**
     <!-- home-recent-surahs-start -->
+    - [052 — الطور](verses/052-الطور.md) *(2026-12-18 — ٦ مواضع)*
+    - [090 — البلد](verses/090-البلد.md) *(2026-12-18 — موضع واحد)*
     - [039 — الزمر](verses/039-الزمر.md) *(2026-12-15 — ٢ مواضع)*
     - [046 — الأحقاف](verses/046-الأحقاف.md) *(2026-12-15 — موضع واحد)*
     - [037 — الصافات](verses/037-الصافات.md) *(2026-12-12 — ٤ مواضع)*
-    - [038 — ص](verses/038-ص.md) *(2026-12-12 — موضع واحد)*
-    - [035 — فاطر](verses/035-فاطر.md) *(2026-12-11 — موضع واحد)*
     <!-- home-recent-surahs-end -->
     
     [← دليل قسم تدبر الآيات](verses/index.md)
@@ -231,7 +231,8 @@
     
     **سجل الختمات:**
     <!-- home-khatmas-list-start -->
-    - [🟢 **ختمة الفجر الثالثة (الجارية)**](khatmas/003-ختمة-الفجر-الثالثة.md)
+    - [🟢 **ختمة الفجر الرابعة (الجارية)**](khatmas/004-ختمة-الفجر-الرابعة.md)
+    - [ختمة الفجر الثالثة](khatmas/003-ختمة-الفجر-الثالثة.md)
     - [ختمة الفجر الثانية](khatmas/002-ختمة-الفجر-الثانية.md)
     - [ختمة الفجر — البداية](khatmas/001-ختمة-الفجر-—-البداية.md)
     <!-- home-khatmas-list-end -->
