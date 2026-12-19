@@ -23,7 +23,7 @@
     <div class="surah-picker-title">⚡ انتقال فوري لأي سورة في تدبر الآيات</div>
     <div class="home-stats-bar">
       <span class="home-stat-pill">📖 ٥١ سورة متدارسة</span>
-      <span class="home-stat-pill">✨ ١٣٩ موضع تدبر</span>
+      <span class="home-stat-pill">✨ ١٤١ موضع تدبر</span>
       <span class="home-stat-pill">🗓️ ٤ ختمات</span>
     </div>
   </div>
@@ -36,7 +36,7 @@
   </div>
   <div class="surah-grid" id="home-surah-grid" data-mode="populated">
       <a class="surah-chip surah-chip--populated" href="verses/001-الفاتحة/" data-populated="1" data-num="1" data-name="الفاتحة"><span class="surah-label">001 الفاتحة</span> <span class="surah-count">١</span></a>
-      <a class="surah-chip surah-chip--populated" href="verses/002-البقرة/" data-populated="1" data-num="2" data-name="البقرة"><span class="surah-label">002 البقرة</span> <span class="surah-count">١٣</span></a>
+      <a class="surah-chip surah-chip--populated" href="verses/002-البقرة/" data-populated="1" data-num="2" data-name="البقرة"><span class="surah-label">002 البقرة</span> <span class="surah-count">١٥</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/003-آل-عمران/" data-populated="1" data-num="3" data-name="آل عمران"><span class="surah-label">003 آل عمران</span> <span class="surah-count">٤</span></a>
       <a class="surah-chip surah-chip--populated" href="verses/004-النساء/" data-populated="1" data-num="4" data-name="النساء"><span class="surah-label">004 النساء</span> <span class="surah-count">١</span></a>
       <a class="surah-chip surah-chip--empty" href="verses/005-المائدة/" data-populated="0" data-num="5" data-name="المائدة"><span class="surah-label">005 المائدة</span></a>
@@ -161,11 +161,11 @@
     <span class="daily-reflection-kind" id="daily-kind">تدبر آية</span>
     <button type="button" id="daily-shuffle-btn" class="daily-shuffle-btn">↻ وقفة أخرى</button>
   </div>
-  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/052-الطور/#12">الطور — آية 12: أصل كلمة «خَوْض» وسبب اختيارها</a></h3>
-  <blockquote class="daily-reflection-quote">&quot;ٱلَّذِينَ هُمْ فِى خَوْضٍۢ يَلْعَبُونَ&quot;</blockquote>
-  <p class="daily-reflection-excerpt" id="daily-excerpt">الجذر والأصل اللغوي: من الجذر (خ و ض)؛ وأصل الخَوْض في اللغة: الدخول والمشي في الماء مع تحريكه وتكديره وتخبّط القدم فيه بلا بصيرة بمواضع القدم، ثم استُعير للاندفاع في الكلام الباطل والجدل الكاذب على غير هدى (الوسيط)…</p>
+  <h3 class="daily-reflection-title" id="daily-title"><a href="verses/002-البقرة/#30">البقرة — آية 30: &quot;وَإِذْ قَالَ رَبُّكَ لِلْمَلَٰٓئِكَةِ إِنِّى جَاعِلٌۭ فِى ٱلْأَرْضِ خَلِيفَةًۭ&quot;: ١. حكمة إخبار الله للملائكة بخلق آدم واستخلافه في الأرض</a></h3>
+  <blockquote class="daily-reflection-quote">&quot;وَإِذْ قَالَ رَبُّكَ لِلْمَلَٰٓئِكَةِ إِنِّى جَاعِلٌۭ فِى ٱلْأَرْضِ خَلِيفَةًۭ ۖ قَالُوٓا۟ أَتَجْعَلُ فِيهَا مَن يُفْسِدُ فِيهَا وَيَسْفِكُ ٱلدِّمَآءَ وَنَحْنُ نُسَبِّحُ…</blockquote>
+  <p class="daily-reflection-excerpt" id="daily-excerpt">اتفق أئمة التفسير على أن الله سبحانه غنيٌّ بعلمه وحكمته عن المشاورة، وإنما أخبر الملائكة بهذا الخبر الجليل لحِكَم عظيمة عدّدوها: التنويه بشرف آدم وفضله في الملأ الأعلى قبل إيجاده: بيّن ابن كثير أن في الآية امتناناً على…</p>
   <div class="daily-reflection-foot">
-    <a id="daily-link" class="daily-reflection-link" href="verses/052-الطور/#12">← قراءة الوقفة كاملة</a>
+    <a id="daily-link" class="daily-reflection-link" href="verses/002-البقرة/#30">← قراءة الوقفة كاملة</a>
   </div>
 </div>
 <!-- home-daily-reflection-end -->
@@ -184,11 +184,11 @@
     
     **أبرز السور المتدارسة مؤخراً:**
     <!-- home-recent-surahs-start -->
+    - [002 — البقرة](verses/002-البقرة.md) *(2026-12-19 — ١٥ مواضع)*
     - [052 — الطور](verses/052-الطور.md) *(2026-12-18 — ٦ مواضع)*
     - [090 — البلد](verses/090-البلد.md) *(2026-12-18 — موضع واحد)*
     - [039 — الزمر](verses/039-الزمر.md) *(2026-12-15 — ٢ مواضع)*
     - [046 — الأحقاف](verses/046-الأحقاف.md) *(2026-12-15 — موضع واحد)*
-    - [037 — الصافات](verses/037-الصافات.md) *(2026-12-12 — ٤ مواضع)*
     <!-- home-recent-surahs-end -->
     
     [← دليل قسم تدبر الآيات](verses/index.md)
